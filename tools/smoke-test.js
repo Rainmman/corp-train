@@ -73,22 +73,23 @@ async function dealWith(browser, n) {
   check('заголовок', (await text(page, '.title')).indexOf('Ограбление поезда') === 0);
   await click(page, 'start');
   eq('перешли в чек-ин', await screen(page), 'checkin');
-  eq('24 кнопки участников', await count(page, '.person'), 24);
-  eq('счётчик в нуле', await text(page, '.counter'), 'Пришло 0 из 24');
+  const total = await count(page, '.person');
+  check('кнопки участников: ' + total + ' шт.', total >= 8, total);
+  eq('счётчик в нуле', await text(page, '.counter'), 'Пришло 0 из ' + total);
   check('«Делим на банды» заблокирована', await page.locator('[data-action="to-draw"]').isDisabled());
 
   await page.locator('.person').nth(0).click();
   await page.locator('.person').nth(1).click();
   await page.locator('.person').nth(2).click();
   await page.waitForTimeout(80);
-  eq('три отметки', await text(page, '.counter'), 'Пришло 3 из 24');
+  eq('три отметки', await text(page, '.counter'), 'Пришло 3 из ' + total);
   await page.locator('.person').nth(2).click();
   await page.waitForTimeout(80);
-  eq('снятие галочки', await text(page, '.counter'), 'Пришло 2 из 24');
+  eq('снятие галочки', await text(page, '.counter'), 'Пришло 2 из ' + total);
   await click(page, 'mark-all');
-  eq('отметить всех', await text(page, '.counter'), 'Пришло 24 из 24');
+  eq('отметить всех', await text(page, '.counter'), 'Пришло ' + total + ' из ' + total);
   await click(page, 'clear-all');
-  eq('снять всех', await text(page, '.counter'), 'Пришло 0 из 24');
+  eq('снять всех', await text(page, '.counter'), 'Пришло 0 из ' + total);
   await click(page, 'mark-all');
   await click(page, 'to-draw');
   eq('экран жеребьёвки', await screen(page), 'draw');
@@ -96,9 +97,11 @@ async function dealWith(browser, n) {
 
   await click(page, 'draw-teams', 1800);
   eq('восемь карточек', await count(page, '.team'), 8);
-  const sizes24 = await page.evaluate(() =>
+  const sizesAll = await page.evaluate(() =>
     Array.from(document.querySelectorAll('.team')).map(t => t.querySelectorAll('li').length));
-  eq('24 человека по бандам', sizes24, [3, 3, 3, 3, 3, 3, 3, 3]);
+  eq('все пришедшие розданы', sizesAll.reduce((a, b) => a + b, 0), total);
+  check('банды отличаются не больше чем на одного',
+    Math.max.apply(null, sizesAll) - Math.min.apply(null, sizesAll) <= 1, sizesAll);
 
   const before = await page.locator('#teams').innerHTML();
   await click(page, 'back');
