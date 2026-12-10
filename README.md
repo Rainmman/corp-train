@@ -86,6 +86,19 @@ node tools\shots.js            # 1920x1080
 node tools\shots.js 1280 720   # другой размер
 ```
 
+## Публикация
+
+Сайт лежит на GitHub Pages: **https://rainmman.github.io/corp-train/**
+(репозиторий — https://github.com/Rainmman/corp-train).
+
+Обновление — коммит и пуш в `main`, Pages пересобирается сам за минуту:
+
+```
+git add -A
+git commit -m "что поменялось"
+git push
+```
+
 ## Чего здесь нет
 
 Многопользовательского режима, экранов на телефонах участников, синхронизации,
