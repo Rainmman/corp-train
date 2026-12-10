@@ -38,6 +38,12 @@ const H = parseInt(process.argv[3], 10) || 1080;
   await page.waitForTimeout(1800);
   await shot('3-draw');
 
+  await page.locator('.team-link').first().click({ force: true });
+  await page.waitForTimeout(250);
+  await shot('3b-card');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(150);
+
   await page.click('[data-action="to-map"]');
   await shot('4-map');
 

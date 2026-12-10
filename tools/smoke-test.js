@@ -70,12 +70,21 @@ async function dealWith(browser, n) {
   const { ctx, page, errors } = await open(browser);
 
   eq('стартовый экран', await screen(page), 'start');
-  check('заголовок', (await text(page, '.title')).indexOf('Ограбление поезда') === 0);
+  eq('заголовок', await text(page, '.title'), 'Новое дело банды Отчаянных тексторезов');
   await click(page, 'start');
   eq('перешли в чек-ин', await screen(page), 'checkin');
   const total = await count(page, '.person');
   check('кнопки участников: ' + total + ' шт.', total >= 8, total);
   eq('счётчик в нуле', await text(page, '.counter'), 'Пришло 0 из ' + total);
+
+  const order = await page.$$eval('.person__name', els => els.map(e => e.textContent.trim()));
+  const surnames = order.map(n => n.split(' ').pop());
+  const sortedSurnames = surnames.slice().sort((a, b) => a.localeCompare(b, 'ru'));
+  eq('список отсортирован по фамилии', surnames, sortedSurnames);
+
+  const clipped = await page.$$eval('.person__name', els =>
+    els.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.trim()));
+  eq('ни одно имя не обрезано', clipped, []);
   check('«Делим на банды» заблокирована', await page.locator('[data-action="to-draw"]').isDisabled());
 
   await page.locator('.person').nth(0).click();
@@ -88,6 +97,11 @@ async function dealWith(browser, n) {
   eq('снятие галочки', await text(page, '.counter'), 'Пришло 2 из ' + total);
   await click(page, 'mark-all');
   eq('отметить всех', await text(page, '.counter'), 'Пришло ' + total + ' из ' + total);
+  const clippedChecked = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('.person__name'))
+      .filter(e => e.scrollWidth > e.clientWidth + 1)
+      .map(e => e.textContent.trim()));
+  eq('с галочками имена не обрезаны', clippedChecked, []);
   await click(page, 'clear-all');
   eq('снять всех', await text(page, '.counter'), 'Пришло 0 из ' + total);
   await click(page, 'mark-all');
@@ -102,6 +116,15 @@ async function dealWith(browser, n) {
   eq('все пришедшие розданы', sizesAll.reduce((a, b) => a + b, 0), total);
   check('банды отличаются не больше чем на одного',
     Math.max.apply(null, sizesAll) - Math.min.apply(null, sizesAll) <= 1, sizesAll);
+
+  await page.locator('.team-link').first().click({ force: true });
+  await page.waitForTimeout(200);
+  eq('карточка WANTED открылась', await count(page, '.card:not(.hidden)'), 1);
+  check('в карточке есть имя', (await text(page, '#cardName')).length > 3);
+  check('в карточке есть факт', (await text(page, '#cardFact')).length > 10);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(200);
+  eq('Esc закрыл карточку', await count(page, '.card:not(.hidden)'), 0);
 
   const before = await page.locator('#teams').innerHTML();
   await click(page, 'back');

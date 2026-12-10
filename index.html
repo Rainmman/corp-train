@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ограбление поезда</title>
+<title>Новое дело банды Отчаянных тексторезов</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -13,9 +13,21 @@
   <div id="app">
     <header class="topbar" id="topbar">
       <button class="btn btn--ghost btn--back" id="backBtn" data-action="back">← Назад</button>
-      <div class="topbar__brand">Ограбление поезда</div>
     </header>
     <main class="screen" id="screen"></main>
+  </div>
+
+  <div class="card hidden" id="card">
+    <div class="card__box" data-action="noop">
+      <div class="card__top">WANTED</div>
+      <div class="card__name" id="cardName"></div>
+      <img class="card__portrait hidden" id="cardPortrait" alt="">
+      <p class="card__fact" id="cardFact"></p>
+      <div class="card__reward">REWARD: $500 · DEAD OR ALIVE</div>
+      <div class="card__row">
+        <button class="btn btn--primary" data-action="card-close">Закрыть</button>
+      </div>
+    </div>
   </div>
 
   <div class="modal hidden" id="modal">
@@ -28,6 +40,7 @@
     </div>
   </div>
 
+  <script src="people-data.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

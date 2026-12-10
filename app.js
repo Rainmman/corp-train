@@ -14,25 +14,29 @@
   // Название компании на стартовом экране.
   const COMPANY = 'Продуктовая редакция Яндекс 360';
 
-  // Список участников. Сколько строк — столько кнопок в чек-ине.
-  // Состав взят из вики: wiki.yandex-team.ru/360/marketing/editorial
-  const PEOPLE = [
-    'Маша Курявская', 'Лиана Зинченко', 'Илья Лебедев', 'Александра Мартынова',
-    'Женя Першина', 'Данил Гизатуллин', 'Настя Калинина', 'Ксюша Михайлова',
-    'Надя Волкова', 'Марина Синдрякова', 'Вера Широких', 'Елизавета Терёшина',
-    'Алёна Махнёва',
-    'Виктория Сальникова', 'Саша Кравченко', 'Виталий Филатов', 'Ира Жосан',
-    'Александр Внучков', 'Елена Барулина',
-    'Даша Абдракипова', 'Маша Гаранина', 'Алексей Довгань', 'Ростислав Капустин',
-    'Андрей Королев', 'Ксения Макарова', 'Алиса Маслова', 'Наталья Мещерова',
-    'Анна Резаева', 'Рома Самсонов',
-    'Валерия Цабинова', 'Елизавета Саунина', 'Надежда Зимина', 'Соня Кудеева',
-    'Анастасия Глядкова', 'Марина Храмцова', 'Алексей Ивакаев',
-    'Денис Адилов', 'Анастасия Горнушенкова', 'Оля Ильясова',
-    'Александра Котельникова', 'Елена Мартемьянова', 'Иван Миусский',
-    'Катя Овсянникова', 'Антон Орешкин', 'Анастасия Таране', 'Ева Шеина',
-    'Даша Волкова', 'Анастасия Калинина'
-  ];
+  // Список участников и данные карточек «РАЗЫСКИВАЕТСЯ» живут в people-data.js.
+  // Здесь только разбор строк «Имя Фамилия | факт» и сортировка по фамилии.
+  const PEOPLE_LIST = (window.PEOPLE_DATA || []).map(function (line) {
+    const parts = String(line).split('|');
+    return {
+      name: (parts[0] || '').trim(),
+      fact: (parts[1] || '').trim()
+    };
+  }).filter(function (p) { return !!p.name; });
+
+  function surnameOf(person) {
+    const words = person.name.split(' ');
+    return words.length > 1 ? words[words.length - 1] : person.name;
+  }
+
+  PEOPLE_LIST.sort(function (a, b) {
+    return surnameOf(a).localeCompare(surnameOf(b), 'ru') ||
+      a.name.localeCompare(b.name, 'ru');
+  });
+
+  const PEOPLE = PEOPLE_LIST.map(function (p) { return p.name; });
+  const PERSON = {};
+  PEOPLE_LIST.forEach(function (p) { PERSON[p.name] = p; });
 
   // Подарки в финале. Выдаются по одному клику.
   const GIFTS = [
@@ -385,8 +389,7 @@
   function viewStart() {
     return '' +
       '<section class="view view--start">' +
-        '<h1 class="title">Ограбление поезда</h1>' +
-        '<p class="subtitle">Новогодний корпоратив · ' + COMPANY + '</p>' +
+        '<h1 class="title">Новое дело банды Отчаянных тексторезов</h1>' +
         '<button class="btn btn--primary btn--big" data-action="start">Начать</button>' +
       '</section>';
   }
@@ -396,8 +399,12 @@
   function viewCheckin() {
     const people = PEOPLE.map(name => {
       const inGame = state.arrived.indexOf(name) !== -1;
-      return '<button class="btn person' + (inGame ? ' person--in' : '') + '" ' +
-        'data-action="toggle-person" data-name="' + name + '">' + name + '</button>';
+      return '<div class="person' + (inGame ? ' person--in' : '') + '" ' +
+        'data-action="toggle-person" data-name="' + name + '">' +
+        '<span class="person__name">' + name + '</span>' +
+        '<button class="person__card" data-action="person-card" data-name="' + name + '" ' +
+        'title="Карточка разыскивается">★</button>' +
+        '</div>';
     }).join('');
 
     return '' +
@@ -446,7 +453,9 @@
       if (!visible) {
         body = '<p class="team__empty">…</p>';
       } else if (names.length) {
-        body = '<ul>' + names.map(n => '<li>' + n + '</li>').join('') + '</ul>';
+        body = '<ul>' + names.map(function (n) {
+          return '<li><button class="team-link" data-action="person-card" data-name="' + n + '">' + n + '</button></li>';
+        }).join('') + '</ul>';
       } else {
         body = '<p class="team__empty">никого</p>';
       }
@@ -729,6 +738,27 @@
     render();
   }
 
+  function openCard(name) {
+    const p = PERSON[name];
+    if (!p) return;
+    $('#cardName').textContent = p.name;
+    const portrait = $('#cardPortrait');
+    const photo = (window.PEOPLE_PHOTOS || {})[p.name];
+    portrait.classList.toggle('hidden', !photo);
+    portrait.alt = photo ? 'Портрет: ' + p.name + ', стилизация WANTED' : '';
+    portrait.onerror = function () { portrait.classList.add('hidden'); };
+    if (photo) portrait.src = photo;
+    else portrait.removeAttribute('src');
+    const fact = $('#cardFact');
+    fact.textContent = p.fact || '';
+    fact.classList.toggle('hidden', !p.fact);
+    $('#card').classList.remove('hidden');
+  }
+
+  function closeCard() {
+    $('#card').classList.add('hidden');
+  }
+
   function openConfirm(text, action) {
     pendingConfirm = action;
     $('#modalText').textContent = text;
@@ -765,6 +795,14 @@
         render();
         break;
       }
+
+      case 'person-card':
+        openCard(el.dataset.name);
+        break;
+
+      case 'card-close':
+        closeCard();
+        break;
 
       case 'mark-all':
         state.arrived = PEOPLE.slice();
@@ -912,6 +950,7 @@
 
   function pressMain() {
     if (!$('#modal').classList.contains('hidden')) return;
+    if (!$('#card').classList.contains('hidden')) return;
     const sel = {
       start: '[data-action="start"]',
       checkin: '[data-action="to-draw"]',
@@ -931,6 +970,11 @@
     if (e.ctrlKey || e.altKey || e.metaKey) return;
 
     if (e.key === 'Escape') {
+      if (!$('#card').classList.contains('hidden')) {
+        e.preventDefault();
+        closeCard();
+        return;
+      }
       if (!$('#modal').classList.contains('hidden')) {
         e.preventDefault();
         closeConfirm();
