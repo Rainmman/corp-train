@@ -1,0 +1,956 @@
+/* =====================================================================
+   ОГРАБЛЕНИЕ ПОЕЗДА — одностраничная игра для корпоратива.
+   Ничего не собирается, ничего не грузится из сети. Открывается двойным
+   кликом по index.html.
+
+   ВСЁ, ЧТО ВЕДУЩИЙ ПРАВИТ РУКАМИ, — БЛОК CONFIG И СПИСОК TASKS НИЖЕ.
+   ===================================================================== */
+
+(function () {
+  'use strict';
+
+  /* ------------------------- ДАННЫЕ ------------------------- */
+
+  // Название компании на стартовом экране.
+  const COMPANY = 'ООО «Ромашка»';
+
+  // Список участников. Сколько строк — столько кнопок в чек-ине.
+  const PEOPLE = [
+    'Алексей', 'Марина', 'Дмитрий', 'Ольга',
+    'Сергей', 'Анна', 'Павел', 'Екатерина',
+    'Игорь', 'Наталья', 'Михаил', 'Юлия',
+    'Андрей', 'Татьяна', 'Виктор', 'Светлана',
+    'Роман', 'Ирина', 'Никита', 'Ксения',
+    'Денис', 'Полина', 'Артём', 'Валерия'
+  ];
+
+  // Подарки в финале. Выдаются по одному клику.
+  const GIFTS = [
+    'Кофейный набор', 'Плед и книга', 'Настольная игра', 'Термокружка',
+    'Коробка конфет', 'Беспроводные наушники', 'Подарочная карта', 'Новогодний бокс'
+  ];
+
+  /* Задания по вагонам. Восемь записей — восемь вагонов.
+     type: 'a' — сто к одному, 'b' — поле чудес,
+           'c' — расставь по порядку, 'd' — счётчик.
+     hint (необязательно) — подсказка ведущему, открывается кнопкой. */
+  const TASKS = [
+    {
+      wagon: 1,
+      type: 'a',
+      title: 'Сто к одному: что в дороге нужно',
+      text: 'Банда называет версии, ведущий открывает подходящую ячейку. «Мимо» — если версии на табло нет. Очки считаются сами.',
+      hint: 'Если банда молчит дольше десяти секунд — подскажите первую букву ответа.',
+      game: {
+        question: 'Что ковбой берёт в дорогу, кроме револьвера?',
+        cells: [
+          { answer: 'Шляпа', points: 34 },
+          { answer: 'Лошадь', points: 26 },
+          { answer: 'Вода', points: 18 },
+          { answer: 'Верёвка', points: 12 },
+          { answer: 'Виски', points: 7 },
+          { answer: 'Библия', points: 3 }
+        ]
+      }
+    },
+    {
+      wagon: 2,
+      type: 'b',
+      title: 'Поле чудес: главный аргумент',
+      text: 'Банда называет буквы по одной. Есть буква — открывается, нет — промах и буква зачёркивается.',
+      hint: 'Слово начинается с той же буквы, что и «разговор».',
+      game: {
+        word: 'РЕВОЛЬВЕР',
+        hint: 'Главный аргумент ковбоя в споре с кондуктором'
+      }
+    },
+    {
+      wagon: 3,
+      type: 'c',
+      title: 'Порядок: как грабят поезд',
+      text: 'Ведущий читает названия, банда расставляет этапы. Клик по карточке — выбор, клик по другой — обмен местами. «Проверить» красит верное зелёным, ошибки красным.',
+      hint: '',
+      game: {
+        question: 'Расставь этапы ограбления по порядку',
+        items: [
+          'Выследить поезд',
+          'Собрать банду',
+          'Договориться с кочегаром',
+          'Остановить состав',
+          'Вынести золото',
+          'Уйти в закат'
+        ]
+      }
+    },
+    {
+      wagon: 4,
+      type: 'd',
+      title: 'Счётчик: фильмы про Дикий Запад',
+      text: 'Банда называет фильмы по очереди. Ведущий считает кликами. Победы нет — закрываете вручную, когда темп упал.',
+      hint: 'Спорные ответы считайте, если банда может назвать год.',
+      game: {
+        question: 'Кто больше назовёт фильмов про Дикий Запад?'
+      }
+    },
+    {
+      wagon: 5,
+      type: 'a',
+      title: 'Сто к одному: что в сундуке',
+      text: 'Банда называет версии, ведущий открывает ячейки. Очки складываются внизу табло.',
+      hint: 'Самая популярная версия — то, чего в сундуке больше всего.',
+      game: {
+        question: 'Что находят в сундуке, кроме золота?',
+        cells: [
+          { answer: 'Пыль', points: 31 },
+          { answer: 'Карта', points: 24 },
+          { answer: 'Пауки', points: 16 },
+          { answer: 'Старые письма', points: 11 },
+          { answer: 'Монеты', points: 9 },
+          { answer: 'Проклятие', points: 5 }
+        ]
+      }
+    },
+    {
+      wagon: 6,
+      type: 'b',
+      title: 'Поле чудес: где ночует ковбой',
+      text: 'Буквы называются по одной. Промахи считаются, но игру это не останавливает.',
+      hint: 'Там нет ни одного дерева.',
+      game: {
+        word: 'ПРЕРИЯ',
+        hint: 'Там, где ковбой видит звёзды вместо потолка'
+      }
+    },
+    {
+      wagon: 7,
+      type: 'c',
+      title: 'Порядок: как собран состав',
+      text: 'Банда расставляет вагоны от головы состава к хвосту. Затем «Проверить».',
+      hint: 'Сразу за паровозом всегда идёт почта.',
+      game: {
+        question: 'Расставь вагоны от головы состава',
+        items: [
+          'Паровоз',
+          'Почтовый вагон',
+          'Багажный вагон',
+          'Вагон-ресторан',
+          'Спальный вагон',
+          'Вагон для скота'
+        ]
+      }
+    },
+    {
+      wagon: 8,
+      type: 'd',
+      title: 'Счётчик: города золотой лихорадки',
+      text: 'Банда называет города и места, где искали золото. Ведущий считает кликами.',
+      hint: 'Принимайте и вымышленные города из вестернов.',
+      game: {
+        question: 'Кто больше назовёт городов золотой лихорадки?'
+      }
+    }
+  ];
+
+  /* ------------------------- СЛУЖЕБНОЕ ------------------------- */
+
+  const VERSION = 1;
+  const KEY = 'corp-train-v' + VERSION;
+  const ALPHABET = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ'.split('');
+  const FALLBACK_BG = 'radial-gradient(120% 95% at 50% 0%, #3b2a17 0%, #1d1610 52%, #120e0a 100%)';
+
+  const $ = (sel, root) => (root || document).querySelector(sel);
+
+  function initialState() {
+    return {
+      screen: 'start',
+      arrived: [],
+      teams: null,
+      currentWagon: 1,
+      games: {},
+      giftsOpened: 0,
+      timer: { endsAt: null, remaining: 0 }
+    };
+  }
+
+  let state = initialState();
+  // Несохраняемое состояние интерфейса.
+  const ui = { revealed: 8, hintOpen: false };
+  let revealTimer = null;
+  let pendingConfirm = null;
+
+  /* ------------------------- ХРАНЕНИЕ ------------------------- */
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(Object.assign({ v: VERSION }, state)));
+    } catch (e) { /* приватный режим — играем без сохранения */ }
+  }
+
+  function sanitize(data) {
+    const s = initialState();
+    if (!data || typeof data !== 'object') return s;
+
+    const screens = ['start', 'checkin', 'draw', 'map', 'task', 'final'];
+    if (screens.indexOf(data.screen) !== -1) s.screen = data.screen;
+
+    if (Array.isArray(data.arrived)) {
+      s.arrived = data.arrived.filter(n => PEOPLE.indexOf(n) !== -1);
+    }
+    if (Array.isArray(data.teams) && data.teams.length === 8) {
+      s.teams = data.teams.map(t =>
+        Array.isArray(t) ? t.filter(n => PEOPLE.indexOf(n) !== -1) : []
+      );
+    }
+    if (Number.isInteger(data.currentWagon) && data.currentWagon >= 1 && data.currentWagon <= 9) {
+      s.currentWagon = data.currentWagon;
+    }
+    if (data.games && typeof data.games === 'object' && !Array.isArray(data.games)) {
+      s.games = data.games;
+    }
+    if (Number.isInteger(data.giftsOpened)) {
+      s.giftsOpened = Math.max(0, Math.min(data.giftsOpened, GIFTS.length));
+    }
+    if (data.timer && typeof data.timer.endsAt === 'number') {
+      const ms = data.timer.endsAt - Date.now();
+      if (ms > 0) {
+        s.timer.endsAt = data.timer.endsAt;
+        s.timer.remaining = Math.ceil(ms / 1000);
+      }
+    }
+    if (s.screen === 'task' && s.currentWagon > TASKS.length) s.screen = 'map';
+    if (s.screen === 'map' && s.currentWagon > TASKS.length) s.screen = 'final';
+    return s;
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      if (!data || data.v !== VERSION) return null;
+      return sanitize(data);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /* ------------------------- УТИЛИТЫ ------------------------- */
+
+  function shuffle(list) {
+    const a = list.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function shuffleIdx(n) {
+    const idx = Array.from({ length: n }, (_, i) => i);
+    if (n < 2) return idx;
+    let out = shuffle(idx);
+    // Порядок не должен случайно совпасть с правильным.
+    let guard = 0;
+    while (out.every((v, i) => v === i) && guard++ < 20) out = shuffle(idx);
+    return out;
+  }
+
+  function uniqueLetters(word) {
+    const out = [];
+    for (const ch of word.toUpperCase()) {
+      if (ch === ' ' || ch === '-') continue;
+      if (out.indexOf(ch) === -1) out.push(ch);
+    }
+    return out;
+  }
+
+  function taskForWagon(n) {
+    for (let i = 0; i < TASKS.length; i++) {
+      if (TASKS[i].wagon === n) return TASKS[i];
+    }
+    return TASKS[n - 1] || null;
+  }
+
+  /* ------------------------- ИГРЫ: СОСТОЯНИЕ ------------------------- */
+
+  function initGame(task) {
+    if (task.type === 'a') {
+      return { opened: task.game.cells.map(() => false), misses: 0 };
+    }
+    if (task.type === 'b') {
+      return { guessed: [], misses: 0 };
+    }
+    if (task.type === 'c') {
+      return { order: shuffleIdx(task.game.items.length), selected: null, checked: false };
+    }
+    return { count: 0 };
+  }
+
+  function gameShapeOk(task, g) {
+    if (!g || typeof g !== 'object') return false;
+    if (task.type === 'a') {
+      return Array.isArray(g.opened) && g.opened.length === task.game.cells.length;
+    }
+    if (task.type === 'b') {
+      return Array.isArray(g.guessed) && typeof g.misses === 'number';
+    }
+    if (task.type === 'c') {
+      return Array.isArray(g.order) &&
+        g.order.length === task.game.items.length &&
+        g.order.every(v => Number.isInteger(v) && v >= 0 && v < g.order.length);
+    }
+    return typeof g.count === 'number';
+  }
+
+  function gameState(task) {
+    const k = String(task.wagon);
+    if (!gameShapeOk(task, state.games[k])) {
+      state.games[k] = initGame(task);
+    }
+    return state.games[k];
+  }
+
+  function isWin(task, g) {
+    if (task.type === 'a') return g.opened.every(Boolean);
+    if (task.type === 'b') {
+      const letters = uniqueLetters(task.game.word);
+      return letters.every(l => g.guessed.indexOf(l) !== -1);
+    }
+    if (task.type === 'c') return g.order.every((v, i) => v === i);
+    return false;
+  }
+
+  /* ------------------------- ЭКРАНЫ ------------------------- */
+
+  function bgSource() {
+    switch (state.screen) {
+      case 'start': return 'img/start.jpg';
+      case 'checkin': return 'img/start.jpg';
+      case 'draw': return 'img/map.jpg';
+      case 'map': return 'img/map.jpg';
+      case 'task': {
+        const n = Math.min(TASKS.length, Math.max(1, state.currentWagon));
+        return 'img/wagon' + n + '.jpg';
+      }
+      case 'final': return 'img/final.jpg';
+      default: return 'img/start.jpg';
+    }
+  }
+
+  function renderBg() {
+    $('#bg').style.backgroundImage = 'url("' + bgSource() + '"), ' + FALLBACK_BG;
+  }
+
+  function renderTopbar() {
+    const backable = ['checkin', 'draw', 'map', 'task'].indexOf(state.screen) !== -1;
+    $('#backBtn').classList.toggle('hidden', !backable);
+  }
+
+  function render() {
+    document.body.dataset.screen = state.screen;
+    renderBg();
+    renderTopbar();
+
+    const main = $('#screen');
+    let html = '';
+    switch (state.screen) {
+      case 'start': html = viewStart(); break;
+      case 'checkin': html = viewCheckin(); break;
+      case 'draw': html = viewDraw(); break;
+      case 'map': html = viewMap(); break;
+      case 'task': html = viewTask(); break;
+      case 'final': html = viewFinal(); break;
+      default: html = viewStart();
+    }
+    main.innerHTML = html;
+
+    if (state.screen === 'draw') paintTeams();
+    if (state.screen === 'task') updateTimerDisplay();
+
+    save();
+  }
+
+  /* ---------- экран 1: старт ---------- */
+
+  function viewStart() {
+    return '' +
+      '<section class="view view--start">' +
+        '<h1 class="title">Ограбление поезда</h1>' +
+        '<p class="subtitle">Новогодний корпоратив · ' + COMPANY + '</p>' +
+        '<button class="btn btn--primary btn--big" data-action="start">Начать</button>' +
+      '</section>';
+  }
+
+  /* ---------- экран 2: чек-ин ---------- */
+
+  function viewCheckin() {
+    const people = PEOPLE.map(name => {
+      const inGame = state.arrived.indexOf(name) !== -1;
+      return '<button class="btn person' + (inGame ? ' person--in' : '') + '" ' +
+        'data-action="toggle-person" data-name="' + name + '">' + name + '</button>';
+    }).join('');
+
+    return '' +
+      '<section class="view view--checkin">' +
+        '<h2 class="h2">Кто на дело пришёл?</h2>' +
+        '<div class="people">' + people + '</div>' +
+        '<div class="checkin__bar">' +
+          '<div class="counter">Пришло <b>' + state.arrived.length + '</b> из <b>' + PEOPLE.length + '</b></div>' +
+          '<div class="row">' +
+            '<button class="btn" data-action="mark-all">Отметить всех</button>' +
+            '<button class="btn" data-action="clear-all">Снять всех</button>' +
+            '<button class="btn btn--primary" data-action="to-draw"' +
+              (state.arrived.length ? '' : ' disabled') + '>Делим на банды</button>' +
+          '</div>' +
+        '</div>' +
+      '</section>';
+  }
+
+  /* ---------- экран 3: жеребьёвка ---------- */
+
+  function viewDraw() {
+    const drawn = !!state.teams;
+    return '' +
+      '<section class="view view--draw">' +
+        '<div class="view__head">' +
+          '<h2 class="h2">Делим на банды</h2>' +
+          '<div class="row">' +
+            '<button class="btn btn--primary" data-action="draw-teams">Жеребьёвка</button>' +
+            '<button class="btn" data-action="draw-teams"' + (drawn ? '' : ' disabled') + '>Пережеребьевать</button>' +
+            '<button class="btn" data-action="to-map"' + (drawn ? '' : ' disabled') + '>К поезду</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="teams" id="teams"></div>' +
+        '<p class="muted">Пришло ' + state.arrived.length + ' человек. Банда с номером N делает вагон N.</p>' +
+      '</section>';
+  }
+
+  function paintTeams() {
+    const box = $('#teams');
+    if (!box) return;
+    let html = '';
+    for (let i = 0; i < 8; i++) {
+      const visible = i < ui.revealed;
+      const names = state.teams ? state.teams[i] : [];
+      let body;
+      if (!visible) {
+        body = '<p class="team__empty">…</p>';
+      } else if (names.length) {
+        body = '<ul>' + names.map(n => '<li>' + n + '</li>').join('') + '</ul>';
+      } else {
+        body = '<p class="team__empty">никого</p>';
+      }
+      html += '<article class="team' + (visible ? '' : ' team--pending') + '">' +
+        '<h3>Банда ' + (i + 1) + '</h3>' + body + '</article>';
+    }
+    box.innerHTML = html;
+  }
+
+  function dealTeams() {
+    const pool = shuffle(state.arrived);
+    const teams = [[], [], [], [], [], [], [], []];
+    pool.forEach((name, i) => teams[i % 8].push(name));
+    state.teams = teams;
+    ui.revealed = 0;
+    render();
+    startReveal();
+  }
+
+  function startReveal() {
+    if (revealTimer) clearInterval(revealTimer);
+    revealTimer = setInterval(function () {
+      ui.revealed += 1;
+      paintTeams();
+      if (ui.revealed >= 8) {
+        clearInterval(revealTimer);
+        revealTimer = null;
+      }
+    }, 180);
+  }
+
+  /* ---------- экран 4: карта поезда ---------- */
+
+  function viewMap() {
+    const n = state.currentWagon;
+    const task = taskForWagon(n);
+
+    let wagons = '';
+    for (let i = 1; i <= 8; i++) {
+      let cls = 'wagon';
+      if (i < n) cls += ' wagon--done';
+      else if (i === n) cls += ' wagon--current';
+      wagons += '<div class="' + cls + '">' +
+        '<div class="wagon__num">' + i + '</div>' +
+        '<div class="wagon__cap">Банда ' + i + '</div>' +
+        '</div>';
+    }
+
+    return '' +
+      '<section class="view view--map">' +
+        '<div class="map__head">' +
+          '<div class="map__wagonno">Вагон ' + n + '</div>' +
+          '<h2 class="h2">' + (task ? task.title : '') + '</h2>' +
+        '</div>' +
+        '<div class="map__team">' + (task ? 'Делает банда ' + task.wagon : '') + '</div>' +
+        '<div class="train">' + wagons + '</div>' +
+        '<div class="row">' +
+          '<button class="btn btn--primary" data-action="to-task">Задание</button>' +
+          '<button class="btn" data-action="to-final">Итоги</button>' +
+        '</div>' +
+      '</section>';
+  }
+
+  /* ---------- экран 5: задание ---------- */
+
+  function viewTask() {
+    const task = taskForWagon(state.currentWagon);
+    if (!task) return '<section class="view"><p>Задание не найдено.</p></section>';
+
+    const g = gameState(task);
+    const won = isWin(task, g);
+
+    const hint = task.hint
+      ? '<div class="task__hintrow">' +
+          '<button class="btn btn--ghost btn--small" data-action="toggle-hint">Подсказка</button>' +
+          '<p class="hint' + (ui.hintOpen ? '' : ' hidden') + '">' + task.hint + '</p>' +
+        '</div>'
+      : '';
+
+    return '' +
+      '<section class="view view--task">' +
+        '<div class="task__head">' +
+          '<div class="task__no">Вагон ' + task.wagon + '</div>' +
+          '<h2 class="h2">' + task.title + '</h2>' +
+        '</div>' +
+        '<p class="task__text">' + task.text + '</p>' +
+        hint +
+        renderGame(task, g) +
+        '<div class="task__bar">' +
+          '<button class="btn btn--primary' + (won ? ' btn--won' : '') + '" data-action="wagon-done">Пройдено</button>' +
+        '</div>' +
+        '<div class="timer" id="timer">0</div>' +
+      '</section>';
+  }
+
+  function renderGame(task, g) {
+    if (task.type === 'a') return gameA(task, g);
+    if (task.type === 'b') return gameB(task, g);
+    if (task.type === 'c') return gameC(task, g);
+    return gameD(task, g);
+  }
+
+  function gameA(task, g) {
+    const cells = task.game.cells;
+    let sum = 0;
+    let board = '';
+    cells.forEach(function (c, i) {
+      if (g.opened[i]) {
+        sum += c.points;
+        board += '<button class="cell cell--open" data-action="noop">' +
+          '<span class="cell__ans">' + c.answer + '</span>' +
+          '<span class="cell__pts">' + c.points + '</span></button>';
+      } else {
+        board += '<button class="cell" data-action="open-cell" data-idx="' + i + '">' +
+          '<span class="cell__num">' + (i + 1) + '</span></button>';
+      }
+    });
+
+    return '' +
+      '<div class="game game--a">' +
+        '<p class="game__q">' + task.game.question + '</p>' +
+        '<div class="cells">' + board + '</div>' +
+        '<div class="game__foot">' +
+          '<div class="score">Очки: <b>' + sum + '</b></div>' +
+          '<button class="btn" data-action="miss">Мимо</button>' +
+          '<div class="misses">Промахи: <b>' + g.misses + '</b></div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function gameB(task, g) {
+    const word = task.game.word.toUpperCase();
+    const letters = uniqueLetters(word);
+
+    let slots = '';
+    for (const ch of word) {
+      if (ch === ' ') slots += '<span class="slot slot--space"></span>';
+      else slots += '<span class="slot">' + (g.guessed.indexOf(ch) !== -1 ? ch : '') + '</span>';
+    }
+
+    let keys = '';
+    ALPHABET.forEach(function (l) {
+      const guessed = g.guessed.indexOf(l) !== -1;
+      const hit = guessed && letters.indexOf(l) !== -1;
+      const miss = guessed && letters.indexOf(l) === -1;
+      keys += '<button class="key' + (hit ? ' key--hit' : '') + (miss ? ' key--miss' : '') + '" ' +
+        'data-action="guess-letter" data-letter="' + l + '"' +
+        (guessed ? ' disabled' : '') + '>' + l + '</button>';
+    });
+
+    const openedLetters = letters.filter(l => g.guessed.indexOf(l) !== -1).length;
+
+    return '' +
+      '<div class="game game--b">' +
+        '<p class="game__q">' + task.game.hint + '</p>' +
+        '<div class="word">' + slots + '</div>' +
+        '<div class="game__foot">' +
+          '<div class="misses">Промахов: <b>' + g.misses + '</b> из 3</div>' +
+          '<div class="muted">Открыто букв: ' + openedLetters + ' из ' + letters.length + '</div>' +
+        '</div>' +
+        '<div class="alphabet">' + keys + '</div>' +
+      '</div>';
+  }
+
+  function gameC(task, g) {
+    const items = task.game.items;
+    let cards = '';
+    g.order.forEach(function (itemIdx, slot) {
+      let cls = 'ord';
+      if (g.selected === slot) cls += ' ord--sel';
+      if (g.checked) cls += (itemIdx === slot ? ' ord--ok' : ' ord--bad');
+      cards += '<button class="' + cls + '" data-action="order-pick" data-slot="' + slot + '">' +
+        '<span class="ord__pos">' + (slot + 1) + '</span>' +
+        '<span class="ord__txt">' + items[itemIdx] + '</span></button>';
+    });
+
+    let verdict = 'Выберите две карточки, чтобы поменять их местами';
+    if (g.checked) {
+      verdict = g.order.every((v, i) => v === i)
+        ? 'Порядок верный'
+        : 'Есть ошибки — поправьте и проверьте снова';
+    }
+
+    return '' +
+      '<div class="game game--c">' +
+        '<p class="game__q">' + task.game.question + '</p>' +
+        '<div class="order">' + cards + '</div>' +
+        '<div class="game__foot">' +
+          '<button class="btn" data-action="order-check">Проверить</button>' +
+          '<div class="muted">' + verdict + '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function gameD(task, g) {
+    return '' +
+      '<div class="game game--d">' +
+        '<p class="game__q">' + task.game.question + '</p>' +
+        '<div class="scoreboard">' +
+          '<button class="btn btn--round" data-action="counter-minus">−</button>' +
+          '<div class="scoreboard__num">' + g.count + '</div>' +
+          '<button class="btn btn--round" data-action="counter-plus">+</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  /* ---------- экран 6: финал ---------- */
+
+  function viewFinal() {
+    const shown = GIFTS.slice(0, state.giftsOpened);
+    const all = state.giftsOpened >= GIFTS.length;
+
+    const list = shown.length
+      ? shown.map(g => '<div class="gift">' + g + '</div>').join('')
+      : '<p class="muted">Подарки ещё не начались</p>';
+
+    return '' +
+      '<section class="view view--final">' +
+        '<h2 class="title">Поезд ограблен</h2>' +
+        '<div class="gifts">' + list + '</div>' +
+        '<div class="final__bar">' +
+          '<button class="btn btn--primary" data-action="next-gift"' +
+            (all ? ' disabled' : '') + '>' + (all ? 'Подарки розданы' : 'Следующий подарок') + '</button>' +
+          '<button class="btn btn--danger" data-action="reset">Сначала</button>' +
+        '</div>' +
+      '</section>';
+  }
+
+  /* ------------------------- ТАЙМЕР ------------------------- */
+
+  function timerStart(seconds) {
+    state.timer.endsAt = Date.now() + seconds * 1000;
+    state.timer.remaining = seconds;
+    updateTimerDisplay();
+    save();
+  }
+
+  function timerReset() {
+    state.timer.endsAt = null;
+    state.timer.remaining = 0;
+    updateTimerDisplay();
+    save();
+  }
+
+  function timerTick() {
+    if (!state.timer.endsAt) return;
+    const ms = state.timer.endsAt - Date.now();
+    if (ms <= 0) {
+      state.timer.endsAt = null;
+      state.timer.remaining = 0;
+      save();
+    } else {
+      state.timer.remaining = Math.ceil(ms / 1000);
+    }
+    updateTimerDisplay();
+  }
+
+  function updateTimerDisplay() {
+    const el = $('#timer');
+    if (!el) return;
+    const left = state.timer.remaining || 0;
+    el.textContent = left;
+    const warn = left > 0 && left <= 10;
+    el.classList.toggle('timer--warn', warn);
+  }
+
+  /* ------------------------- ДЕЙСТВИЯ ------------------------- */
+
+  function go(screen) {
+    state.screen = screen;
+    render();
+  }
+
+  function hardReset() {
+    if (revealTimer) { clearInterval(revealTimer); revealTimer = null; }
+    state = initialState();
+    ui.revealed = 8;
+    ui.hintOpen = false;
+    try { localStorage.removeItem(KEY); } catch (e) { }
+    render();
+  }
+
+  function openConfirm(text, action) {
+    pendingConfirm = action;
+    $('#modalText').textContent = text;
+    $('#modal').classList.remove('hidden');
+    $('#modalOk').focus();
+  }
+
+  function closeConfirm() {
+    pendingConfirm = null;
+    $('#modal').classList.add('hidden');
+  }
+
+  function currentGame() {
+    const task = taskForWagon(state.currentWagon);
+    if (!task) return null;
+    return { task: task, g: gameState(task) };
+  }
+
+  function handleAction(action, el) {
+    // Игры привязаны к текущему вагону.
+    const cur = currentGame();
+
+    switch (action) {
+      case 'start':
+        go('checkin');
+        break;
+
+      case 'toggle-person': {
+        const name = el.dataset.name;
+        const i = state.arrived.indexOf(name);
+        if (i === -1) state.arrived.push(name);
+        else state.arrived.splice(i, 1);
+        state.arrived.sort((a, b) => PEOPLE.indexOf(a) - PEOPLE.indexOf(b));
+        render();
+        break;
+      }
+
+      case 'mark-all':
+        state.arrived = PEOPLE.slice();
+        render();
+        break;
+
+      case 'clear-all':
+        state.arrived = [];
+        render();
+        break;
+
+      case 'to-draw':
+        if (!state.arrived.length) return;
+        go('draw');
+        break;
+
+      case 'draw-teams':
+        dealTeams();
+        break;
+
+      case 'to-map':
+        if (!state.teams) return;
+        go('map');
+        break;
+
+      case 'to-task':
+        ui.hintOpen = false;
+        go('task');
+        break;
+
+      case 'wagon-done':
+        state.currentWagon += 1;
+        ui.hintOpen = false;
+        if (state.currentWagon > TASKS.length) go('final');
+        else go('map');
+        break;
+
+      case 'to-final':
+        openConfirm('Показать итоги и уйти в финал? Вернуться к вагонам будет нельзя.', 'final');
+        break;
+
+      case 'next-gift':
+        if (state.giftsOpened < GIFTS.length) {
+          state.giftsOpened += 1;
+          render();
+        }
+        break;
+
+      case 'reset':
+        openConfirm('Начать сначала? Пришедшие, банды и весь прогресс будут стёрты.', 'reset');
+        break;
+
+      case 'modal-ok':
+        if (pendingConfirm === 'final') go('final');
+        else if (pendingConfirm === 'reset') hardReset();
+        closeConfirm();
+        break;
+
+      case 'modal-cancel':
+        closeConfirm();
+        break;
+
+      case 'toggle-hint':
+        ui.hintOpen = !ui.hintOpen;
+        render();
+        break;
+
+      case 'back': {
+        const backTo = { checkin: 'start', draw: 'checkin', map: 'draw', task: 'map' }[state.screen];
+        if (backTo) go(backTo);
+        break;
+      }
+
+      case 'open-cell':
+        if (!cur || cur.task.type !== 'a') return;
+        cur.g.opened[Number(el.dataset.idx)] = true;
+        render();
+        break;
+
+      case 'miss':
+        if (!cur || cur.task.type !== 'a') return;
+        cur.g.misses += 1;
+        render();
+        break;
+
+      case 'guess-letter': {
+        if (!cur || cur.task.type !== 'b') return;
+        const letter = el.dataset.letter;
+        if (cur.g.guessed.indexOf(letter) !== -1) return;
+        cur.g.guessed.push(letter);
+        if (uniqueLetters(cur.task.game.word).indexOf(letter) === -1) {
+          cur.g.misses += 1;
+        }
+        render();
+        break;
+      }
+
+      case 'order-pick': {
+        if (!cur || cur.task.type !== 'c') return;
+        const slot = Number(el.dataset.slot);
+        if (cur.g.selected === null) {
+          cur.g.selected = slot;
+        } else if (cur.g.selected === slot) {
+          cur.g.selected = null;
+        } else {
+          const a = cur.g.selected;
+          const t = cur.g.order[a];
+          cur.g.order[a] = cur.g.order[slot];
+          cur.g.order[slot] = t;
+          cur.g.selected = null;
+          cur.g.checked = false;
+        }
+        render();
+        break;
+      }
+
+      case 'order-check':
+        if (!cur || cur.task.type !== 'c') return;
+        cur.g.checked = true;
+        cur.g.selected = null;
+        render();
+        break;
+
+      case 'counter-plus':
+        if (!cur || cur.task.type !== 'd') return;
+        cur.g.count += 1;
+        render();
+        break;
+
+      case 'counter-minus':
+        if (!cur || cur.task.type !== 'd') return;
+        cur.g.count = Math.max(0, cur.g.count - 1);
+        render();
+        break;
+
+      case 'noop':
+        break;
+
+      default:
+        break;
+    }
+  }
+
+  /* ------------------------- ГОРЯЧИЕ КЛАВИШИ ------------------------- */
+
+  function pressMain() {
+    if (!$('#modal').classList.contains('hidden')) return;
+    const sel = {
+      start: '[data-action="start"]',
+      checkin: '[data-action="to-draw"]',
+      draw: '[data-action="to-map"]',
+      map: '[data-action="to-task"]',
+      task: null,           // на экране задания пробел не листает вагон
+      final: '[data-action="next-gift"]'
+    }[state.screen];
+    if (!sel) return;
+    const btn = $(sel);
+    if (btn && !btn.disabled) btn.click();
+  }
+
+  document.addEventListener('keydown', function (e) {
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+
+    if (e.key === 'Escape') {
+      if (!$('#modal').classList.contains('hidden')) {
+        e.preventDefault();
+        closeConfirm();
+      }
+      return;
+    }
+
+    if (e.key === ' ' || e.code === 'Space') {
+      e.preventDefault();
+      pressMain();
+      return;
+    }
+
+    if (e.key === '1') { e.preventDefault(); timerStart(30); }
+    else if (e.key === '2') { e.preventDefault(); timerStart(60); }
+    else if (e.key === '3') { e.preventDefault(); timerStart(120); }
+    else if (e.key === '0') { e.preventDefault(); timerReset(); }
+  });
+
+  /* ------------------------- СТАРТ ------------------------- */
+
+  document.addEventListener('click', function (e) {
+    const el = e.target.closest('[data-action]');
+    if (!el || el.disabled) return;
+    handleAction(el.dataset.action, el);
+  });
+
+  const stored = load();
+  if (stored) state = stored;
+
+  setInterval(timerTick, 250);
+  render();
+})();

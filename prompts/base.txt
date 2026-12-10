@@ -1,0 +1,19 @@
+STYLE CONTRACT — identical for every frame of this project.
+
+1890s American frontier, painterly western illustration, visible oil paint
+texture, cinematic wide 16:9 landscape, dusk light, warm lantern glow, deep
+brown shadows, rust and amber palette, dust in the air.
+
+COMPOSITION
+- Main subject in the central third. Left and right edges must survive a
+  centre crop.
+- Bottom quarter of the frame stays dark and quiet: interface text goes there.
+- No modern objects, no people close to the camera, no logos.
+
+TEXT RULES
+- The only allowed lettering is the exact Russian text quoted at the end of
+  this prompt. Spell it exactly, letter for letter.
+- Use large painted railway lettering or slab serif capitals, sharp and
+  legible.
+- Do not add any other text, number, sign, label, poster, graffiti or letter.
+  Blank surfaces stay blank.
