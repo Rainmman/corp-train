@@ -60,6 +60,31 @@ function sprite(color, cloud = false) {
 const smoke = sprite('#301c19', true), mist = sprite('#ffe4c7', true);
 const gold = sprite('#ff9a2e'), white = sprite('#fff3ac');
 const motes = Array.from({length: 120}, () => [Math.random(), Math.random(), Math.random()]);
+const snow = sprite('#f5fbff');
+const festiveLights = {
+  ridge: [[715,128],[742,128],[774,128],[806,128],[829,126],[864,125]],
+  bridge: [[835,37],[894,50],[751,36],[599,25],[785,305],[883,201],[527,99]],
+  platform: [[25,77],[72,44],[165,456],[66,338],[107,405],[139,9]],
+};
+let winter = null;
+
+function snowfall(ctx, t) {
+  ctx.globalCompositeOperation = 'lighter';
+  for (const [x,y] of festiveLights[winter]) {
+    const power = .52 + .32*Math.sin(2*t+x);
+    draw(ctx,gold,x,y,50,50,power);
+    draw(ctx,white,x,y,9,9,power);
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  for (let i=0; i<(light ? 48 : motes.length); i++) {
+    const [u,v,z] = motes[i];
+    const x = (u*1020 + t*(15+34*z))%1020 - 30 + 14*Math.sin(t+v*60);
+    const y = (v*580 + t*(26+58*z))%580 - 20;
+    const size = 3+z*z*10;
+    draw(ctx,snow,x,y,size,size,.55+.4*z);
+  }
+  ctx.globalAlpha = 1;
+}
 
 function draw(ctx, tile, x, y, w, h, alpha) {
   ctx.globalAlpha = alpha;
@@ -69,6 +94,7 @@ function draw(ctx, tile, x, y, w, h, alpha) {
 function atmosphere(t) {
   const ctx = weather;
   ctx.clearRect(0,0,960,540);
+  if (winter) return snowfall(ctx,t);
   if (scene === 1) {
     const count = light ? 12 : 24;
     for (let i = 0; i < count; i++) {
@@ -139,12 +165,14 @@ function curtain(t) {
 }
 
 
-function show(id, src, withSteam = false) {
+function show(id, src, withSteam = false, festiveCover = null) {
+  winter = festiveCover;
   scene = id;
   age = 0;
-  camera.classList.toggle('station', id === 0);
+  camera.classList.toggle('station', id === 0 && !winter);
   camera.classList.toggle('arrival', id === 1);
-  get('land').src = get('front').src = src;
+  get('land').src = src;
+  if (!winter) get('front').src = src;
   transition = withSteam && !paused ? .85 : null;
   steam.canvas.hidden = transition === null;
   paint();
