@@ -383,6 +383,57 @@
     effects.show(scene[state.screen], src, previous && !entering, winter);
   }
 
+  const crew = $('#crew');
+  const crewToggle = $('#crewToggle');
+  function showCrew(open) {
+    crewToggle.setAttribute('aria-expanded', String(open));
+  }
+  crew.addEventListener('pointerenter', e => {
+    if (state.screen === 'story' && e.pointerType === 'mouse') showCrew(true);
+  });
+  crew.addEventListener('pointerleave', e => {
+    if (e.pointerType !== 'mouse') return;
+    if (document.activeElement === crewToggle && !crewToggle.matches(':focus-visible')) crewToggle.blur();
+    showCrew(false);
+  });
+  crewToggle.addEventListener('click', e => {
+    const mouse = e.detail && e.pointerType === 'mouse';
+    showCrew(mouse || crewToggle.getAttribute('aria-expanded') !== 'true');
+  });
+  crew.addEventListener('focusout', e => {
+    if (!crew.contains(e.relatedTarget)) showCrew(false);
+  });
+  document.addEventListener('pointerdown', e => {
+    if (!crew.contains(e.target)) showCrew(false);
+  });
+
+  function renderRoster() {
+    const visible = ['map', 'story', 'task'].includes(state.screen);
+    crew.classList.toggle('hidden', !visible);
+    showCrew(false);
+    if (!visible) return;
+    const number = state.currentWagon;
+    crewToggle.textContent = 'Банда ' + number;
+    const names = state.teams?.[number - 1] || [];
+    $('#rosterTitle').textContent = 'Банда ' + number;
+    const list = $('#rosterNames');
+    list.replaceChildren();
+    if (!names.length) {
+      const item = document.createElement('li');
+      item.textContent = 'В этой банде нет игроков';
+      list.append(item);
+    }
+    for (const name of names) {
+      const item = document.createElement('li');
+      const button = document.createElement('button');
+      button.dataset.action = 'person-card';
+      button.dataset.name = name;
+      button.textContent = name;
+      item.append(button);
+      list.append(item);
+    }
+  }
+
   function renderTopbar() {
     const backable = ['checkin', 'draw', 'map', 'story', 'task'].indexOf(state.screen) !== -1;
     $('#backBtn').classList.toggle('hidden', !backable);
@@ -391,7 +442,10 @@
   function render() {
     const previous = document.body.dataset.screen;
     document.body.dataset.screen = state.screen;
-    if (previous !== state.screen) renderBg(previous);
+    if (previous !== state.screen) {
+      renderBg(previous);
+      renderRoster();
+    }
     renderTopbar();
 
     const main = $('#screen');
@@ -629,7 +683,6 @@
           '<div class="map__wagonno">Вагон ' + n + '</div>' +
           '<h2 class="h2">' + (task ? task.title : '') + '</h2>' +
         '</div>' +
-        '<div class="map__team">' + (task ? 'Делает банда ' + task.wagon : '') + '</div>' +
         '<div class="train">' + wagons + '</div>' +
         '<div class="row">' +
           '<button class="btn btn--primary" data-action="to-story">К вагону</button>' +
@@ -643,7 +696,7 @@
   function viewStory() {
     const task = taskForWagon(state.currentWagon);
     return '<section class="view view--story">' +
-      '<div class="chapter">Вагон ' + task.wagon + ' &nbsp; ✦ &nbsp; Банда ' + task.wagon + '</div>' +
+      '<div class="chapter">✦ &nbsp; Вагон ' + task.wagon + ' &nbsp; ✦</div>' +
       '<h2>' + task.chapter + '</h2>' +
       '<p>' + task.story + '</p>' +
       '<button class="btn btn--primary" data-action="to-task">Открыть вагон</button>' +
@@ -1139,6 +1192,11 @@
         closeCard();
         return;
       }
+      if (crewToggle.getAttribute('aria-expanded') === 'true') {
+        if (crew.contains(document.activeElement)) crewToggle.focus();
+        showCrew(false);
+        return;
+      }
       if (!$('#modal').classList.contains('hidden')) {
         e.preventDefault();
         closeConfirm();
@@ -1146,6 +1204,7 @@
       return;
     }
 
+    if (crew.contains(t) && t.matches(':focus-visible')) return;
     if (e.key === ' ' || e.code === 'Space') {
       e.preventDefault();
       if (!e.repeat) pressMain();

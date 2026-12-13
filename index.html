@@ -73,6 +73,13 @@
   <div id="app">
     <header class="topbar" id="topbar">
       <button class="btn btn--ghost btn--back" id="backBtn" data-action="back">← Назад</button>
+      <div id="crew" class="hidden">
+        <button id="crewToggle" aria-controls="roster" aria-expanded="false"></button>
+        <aside id="roster" class="roster" aria-labelledby="rosterTitle">
+          <h2 id="rosterTitle"></h2>
+          <ul id="rosterNames"></ul>
+        </aside>
+      </div>
       <nav class="effects" aria-label="Эффекты">
         <button id="quality" title="Качество эффектов">Качество · Высокое</button>
         <button id="pause" title="Пауза" aria-label="Пауза">

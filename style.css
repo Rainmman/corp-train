@@ -276,11 +276,6 @@ h1,h2,h3{margin:0;font-family:var(--font-title);font-weight:700;line-height:1.1}
   color:var(--glow);
   text-shadow:0 3px 18px rgba(0,0,0,.8);
 }
-.map__team{
-  font-size:clamp(24px,1.5vw,30px);
-  color:rgba(243,230,207,.75);
-}
-
 .train{
   display:grid;
   grid-template-columns:repeat(8,1fr);
@@ -763,3 +758,51 @@ body[data-screen="task"] .veil{
 }
 .still *,.still *::before,.still *::after{animation:none!important;transition:none!important}
 .still .doors{display:none}
+
+/* Состав активной банды */
+#crew{display:contents}
+#crewToggle{display:none}
+.roster{
+  position:absolute;right:3vw;top:15vh;width:24vw;z-index:1;
+  font-size:1.46vw;color:#341c0b;padding:.85em 1.12em 1em;border:4px double #7f4a21;
+  outline:.25em solid #d9ae70;background:radial-gradient(ellipse,#ffedc7,#e6c186 85%,#d09c61);
+  box-shadow:0 .6em 1.5em #12080299
+}
+.roster h2{text-align:center;color:#54260f;text-transform:uppercase;font-size:1.58em;letter-spacing:.05em;padding-bottom:.35em;border-bottom:3px double #75421d}
+.roster h2::before,.roster h2::after{content:' ★ ';font-size:.65em}
+.roster ul{list-style:none;padding:0;margin:0}
+.roster li{padding:.44em 0;border-bottom:1px dashed #81471e7a}
+.roster li:last-child{border:none;padding-bottom:0}
+.roster button{display:block;text-align:left;padding:0;width:100%;color:inherit;background:none;border:0;cursor:pointer;font:600 1em/1.23 Georgia,serif}
+.roster button:hover{text-decoration:underline;text-underline-offset:.18em}
+.view--task,.map__head{width:67vw}
+.view--task .h2,.map__head .h2{font-size:2.7vw}
+.map__wagonno{font-size:2.6vw}
+.task__text{font-size:1.55vw}
+.ord{font-size:1.48vw;padding:.55em .6em}
+.cell__ans{font-size:1.44vw}
+.timer{right:10vw}
+[data-screen=map] .roster{top:11vh}
+
+[data-screen=story] #crew{display:block;position:relative;margin-left:auto;z-index:1}
+[data-screen=story] .effects{margin-left:0}
+[data-screen=story] #crewToggle{
+  display:block;cursor:pointer;border:1px solid #e3b267;border-radius:2em;
+  padding:.48em 1em;color:#ffda91;background:#241408e8;
+  font:bold clamp(16px,1.25vw,26px) Georgia,serif
+}
+#crewToggle::before{content:'★ ';color:#edb653}
+#crewToggle::after{content:' ▾'}
+#crewToggle[aria-expanded=true]::after{content:' ▴'}
+[data-screen=story] .roster{top:calc(100% + .65em);right:0}
+[data-screen=story] .roster::before{content:'';position:absolute;bottom:100%;left:0;right:0;height:1em}
+[data-screen=story] #crewToggle[aria-expanded=false] + .roster{display:none}
+
+@media(max-height:820px){
+  .view--task,.game{gap:.85vh}
+  .task__head .h2{font-size:2.62vw}
+  .task__text,.hint,.game__q{font-size:1.57vw}
+  .word{padding:.4vh 0}
+  .key{padding:.25em 0}
+  .game__foot{font-size:1.45vw}
+}
