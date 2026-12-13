@@ -51,15 +51,6 @@ body[data-screen="task"] .veil{
     rgba(18,14,10,.96) 100%);
 }
 
-/* На карте наоборот: поезд должен быть виден, темнеет только шапка. */
-body[data-screen="map"] .veil{
-  background:linear-gradient(180deg,
-    rgba(18,14,10,.55) 0%,
-    rgba(18,14,10,.24) 30%,
-    rgba(18,14,10,.30) 62%,
-    rgba(18,14,10,.88) 100%);
-}
-
 /* Чек-ин: сцена станции должна оставаться видимой — своего затемнения нет. */
 
 #app{position:relative;z-index:2;height:100vh;display:flex;flex-direction:column}
@@ -221,104 +212,6 @@ h1,h2,h3{margin:0;font-family:var(--font-title);font-weight:700;line-height:1.1}
 }
 .counter{font-size:clamp(24px,1.8vw,36px);color:rgba(243,230,207,.9)}
 .counter b{color:var(--glow)}
-
-/* ---------- жеребьёвка ---------- */
-
-.teams{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:1.2vh 1vw;
-  overflow-y:auto;
-  align-content:start;
-  min-height:0;
-  flex:1;
-}
-.team{
-  background:rgba(42,33,24,.86);
-  border:2px solid var(--frame);
-  border-radius:14px;
-  padding:.6em .9em;
-  min-height:0;
-}
-.team--pending{opacity:.4}
-.team h3{
-  margin:0 0 .35em;
-  font-family:var(--font-title);
-  font-size:clamp(26px,1.9vw,36px);
-  color:var(--gold);
-}
-.team ul{margin:0;padding-left:0;list-style:none}
-.team li{font-size:clamp(24px,1.35vw,28px);line-height:1.35}
-.team-link{
-  font:inherit;
-  color:inherit;
-  background:none;
-  border:0;
-  padding:0;
-  text-align:left;
-  cursor:pointer;
-  border-bottom:2px dotted rgba(217,164,65,.5);
-}
-.team-link:hover{color:var(--glow);border-bottom-color:var(--glow)}
-.team__empty{margin:0;font-size:clamp(22px,1.3vw,28px);color:rgba(243,230,207,.45)}
-
-/* ---------- карта поезда ---------- */
-
-.map__head{
-  display:flex;
-  align-items:baseline;
-  gap:1.4vw;
-  flex-wrap:wrap;
-}
-.map__wagonno{
-  font-family:var(--font-title);
-  font-size:clamp(40px,3.4vw,64px);
-  color:var(--glow);
-  text-shadow:0 3px 18px rgba(0,0,0,.8);
-}
-.train{
-  display:grid;
-  grid-template-columns:repeat(8,1fr);
-  gap:.7vw;
-  flex:0 0 auto;
-  height:clamp(170px,26vh,300px);
-  margin-top:.4vh;
-}
-.view--map .row{margin-top:auto}
-.wagon{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:.3em;
-  border:2px dashed rgba(107,83,52,.6);
-  border-radius:16px;
-  background:rgba(18,14,10,.58);
-  transition:border-color .25s ease,background .25s ease,box-shadow .25s ease;
-}
-.wagon__num{
-  font-family:var(--font-title);
-  font-size:clamp(46px,4.2vw,92px);
-  line-height:1;
-  color:rgba(243,230,207,.42);
-}
-.wagon__cap{font-size:clamp(18px,1.1vw,24px);color:rgba(243,230,207,.4)}
-.wagon--done{
-  border-style:solid;
-  border-color:var(--ok);
-  background:rgba(60,92,60,.62);
-}
-.wagon--done .wagon__num{color:#dff0df}
-.wagon--done .wagon__cap{color:rgba(223,240,223,.8)}
-.wagon--current{
-  border-style:solid;
-  border-width:3px;
-  border-color:var(--gold);
-  background:rgba(74,55,26,.72);
-  box-shadow:0 0 22px rgba(255,215,122,.35),inset 0 0 40px rgba(217,164,65,.2);
-}
-.wagon--current .wagon__num{color:var(--glow)}
-.wagon--current .wagon__cap{color:rgba(255,215,122,.85)}
 
 /* ---------- задание ---------- */
 
@@ -614,7 +507,6 @@ h1,h2,h3{margin:0;font-family:var(--font-title);font-weight:700;line-height:1.1}
 }
 
 @media (max-width:1100px){
-  .teams{grid-template-columns:repeat(2,1fr)}
   .alphabet{grid-template-columns:repeat(9,1fr)}
   .cells{grid-template-columns:repeat(3,1fr)}
 }
@@ -733,20 +625,6 @@ body.winter[data-screen="start"] .veil{
 @keyframes pin{from{opacity:0;transform:scale(1.15) rotate(-6deg)}}
 .accent{animation:answer .35s ease-out}
 @keyframes answer{from{transform:perspective(650px) rotateX(-65deg);filter:brightness(1.75)}}
-.train{margin-top:auto;height:clamp(112px,18vh,210px)}
-.view--map .row{margin-top:.8vh}
-.wagon{position:relative;background:#160e09cc;border-color:#ba864e99}
-.wagon--done{background:#183a26ed;border-color:var(--ok)}
-.wagon--current{background:#422a0de8;border-color:var(--glow)}
-.enter .wagon--current{animation:focusWagon .66s ease-out}
-@keyframes focusWagon{from{transform:translateY(-25%) scale(1.12);filter:brightness(2)}}
-.wagon--done::after{
-  content:"ПРОЙДЕН";position:absolute;top:12%;right:4%;transform:rotate(-12deg);
-  color:#c8f3b3;background:#13361e;border:.15em double;border-radius:.25em;font:bold 1vw Georgia,serif;
-  letter-spacing:.06em;padding:.17em .35em
-}
-.enter .wagon--done:has(+ .wagon--current)::after{animation:stamp .38s .31s backwards}
-@keyframes stamp{from{opacity:0;transform:rotate(-24deg) scale(2.8)}}
 body[data-screen="task"] .veil{
   background:linear-gradient(180deg,#100905df 0%,#100905ce 35%,#10090560 65%,#100905db 100%)
 }
@@ -775,14 +653,12 @@ body[data-screen="task"] .veil{
 .roster li:last-child{border:none;padding-bottom:0}
 .roster button{display:block;text-align:left;padding:0;width:100%;color:inherit;background:none;border:0;cursor:pointer;font:600 1em/1.23 Georgia,serif}
 .roster button:hover{text-decoration:underline;text-underline-offset:.18em}
-.view--task,.map__head{width:67vw}
-.view--task .h2,.map__head .h2{font-size:2.7vw}
-.map__wagonno{font-size:2.6vw}
+.view--task{width:67vw}
+.view--task .h2{font-size:2.7vw}
 .task__text{font-size:1.55vw}
 .ord{font-size:1.48vw;padding:.55em .6em}
 .cell__ans{font-size:1.44vw}
 .timer{right:10vw}
-[data-screen=map] .roster{top:11vh}
 
 [data-screen=story] #crew{display:block;position:relative;margin-left:auto;z-index:1}
 [data-screen=story] .effects{margin-left:0}

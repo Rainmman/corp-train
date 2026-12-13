@@ -208,8 +208,7 @@
 
   let state = initialState();
   // Несохраняемое состояние интерфейса.
-  const ui = { revealed: 8, hintOpen: false };
-  let revealTimer = null;
+  const ui = { hintOpen: false };
   let pendingConfirm = null;
 
   /* ------------------------- ХРАНЕНИЕ ------------------------- */
@@ -360,8 +359,8 @@
     switch (state.screen) {
       case 'start': return chaseImage(chaseViews[0]);
       case 'checkin': return 'img/start.jpg';
-      case 'draw': return 'img/map.jpg';
-      case 'map': return 'img/map.jpg';
+      case 'draw': return 'img/saloon.webp';
+      case 'map': return state.currentWagon < 5 ? 'img/pass.webp' : 'img/midnight.webp';
       case 'story':
       case 'task': {
         const n = Math.min(TASKS.length, Math.max(1, state.currentWagon));
@@ -374,13 +373,20 @@
 
   function renderBg(previous) {
     const src = bgSource();
-    const scene = {start:0, checkin:0, draw:1, map:1, story:state.currentWagon + 1, task:state.currentWagon + 1, final:10};
+    const scene = {start:0, checkin:0, draw:'saloon', map:'pass', story:state.currentWagon + 1, task:state.currentWagon + 1, final:10};
     $('#bg').style.backgroundImage = FALLBACK_BG;
     const entering = previous === 'story' && state.screen === 'task' && !document.body.classList.contains('still');
     $('.doors').classList.toggle('opening', entering);
     const winter = state.screen === 'start' ? chaseViews[0] : null;
+    if (state.screen === 'map') {
+      // Четыре стадии заката, затем лунный свет от сумерек до полуночи.
+      const skies = ['none', 'brightness(.93) hue-rotate(-6deg)', 'brightness(.82) hue-rotate(-14deg)',
+        'brightness(.68) hue-rotate(-24deg)', 'brightness(1.24) hue-rotate(15deg)',
+        'brightness(1.12) hue-rotate(7deg)', 'none', 'brightness(.86)'];
+      $('#land').style.setProperty('--sky', skies[state.currentWagon - 1]);
+    }
     document.body.classList.toggle('winter', !!winter);
-    effects.show(scene[state.screen], src, previous && !entering, winter);
+    effects.show(scene[state.screen], src, previous && !entering, winter, state.currentWagon);
   }
 
   const crew = $('#crew');
@@ -463,7 +469,6 @@
     main.innerHTML = html;
     if (previous !== state.screen) main.firstElementChild.classList.add('enter');
 
-    if (state.screen === 'draw') paintTeams();
     if (state.screen === 'task') updateTimerDisplay();
 
     save();
@@ -588,54 +593,7 @@
   /* ---------- экран 3: жеребьёвка ---------- */
 
   function viewDraw() {
-    const drawn = !!state.teams;
-    return '' +
-      '<section class="view view--draw">' +
-        '<div class="view__head">' +
-          '<h2 class="h2">Делим на банды</h2>' +
-          '<div class="row">' +
-            '<button class="btn btn--primary" data-action="draw-teams">Жеребьёвка</button>' +
-            '<button class="btn" data-action="draw-teams"' + (drawn ? '' : ' disabled') + '>Пережеребьевать</button>' +
-            '<button class="btn" data-action="to-map"' + (drawn ? '' : ' disabled') + '>К поезду</button>' +
-          '</div>' +
-        '</div>' +
-        '<div class="teams" id="teams"></div>' +
-        '<p class="muted">Пришло ' + state.arrived.length + ' человек. Банда с номером N делает вагон N.</p>' +
-      '</section>';
-  }
-
-  function paintTeams(dealing) {
-    const box = $('#teams');
-    if (!box) return;
-    let html = '';
-    for (let i = dealing ? ui.revealed - 1 : 0; i < (dealing ? ui.revealed : 8); i++) {
-      const visible = i < ui.revealed;
-      const names = state.teams ? state.teams[i] : [];
-      let body;
-      if (!visible) {
-        body = '<p class="team__empty">…</p>';
-      } else if (names.length) {
-        body = '<ul>' + names.map(function (n) {
-          return '<li><button class="team-link" data-action="person-card" data-name="' + n + '">' + n + '</button></li>';
-        }).join('') + '</ul>';
-      } else {
-        body = '<p class="team__empty">никого</p>';
-      }
-      html += '<article class="team' + (visible ? '' : ' team--pending') + '">' +
-        '<h3>Банда ' + (i + 1) + '</h3>' + body + '</article>';
-    }
-    if (!dealing) {
-      box.innerHTML = html;
-      return;
-    }
-    const index = ui.revealed - 1;
-    box.children[index].outerHTML = html;
-    if (!document.body.classList.contains('still')) {
-      box.children[index].animate([
-        {opacity:0, transform:'perspective(800px) rotateY(-80deg) translateY(-24px) scale(.88)'},
-        {opacity:1, transform:'none'}
-      ], {duration:420, easing:'ease-out'});
-    }
+    return journey.table(state.arrived.length, state.teams);
   }
 
   function dealTeams() {
@@ -643,55 +601,16 @@
     const teams = [[], [], [], [], [], [], [], []];
     pool.forEach((name, i) => teams[i % 8].push(name));
     state.teams = teams;
-    ui.revealed = 0;
     render();
-    startReveal();
+    $('.view--draw').classList.add('dealing');
   }
-
-  function startReveal() {
-    if (revealTimer) clearInterval(revealTimer);
-    revealTimer = setInterval(function () {
-      ui.revealed += 1;
-      paintTeams(true);
-      if (ui.revealed >= 8) {
-        clearInterval(revealTimer);
-        revealTimer = null;
-      }
-    }, 180);
-  }
-
-  /* ---------- экран 4: карта поезда ---------- */
 
   function viewMap() {
     const n = state.currentWagon;
-    const task = taskForWagon(n);
-
-    let wagons = '';
-    for (let i = 1; i <= 8; i++) {
-      let cls = 'wagon';
-      if (i < n) cls += ' wagon--done';
-      else if (i === n) cls += ' wagon--current';
-      wagons += '<div class="' + cls + '">' +
-        '<div class="wagon__num">' + i + '</div>' +
-        '<div class="wagon__cap">Банда ' + i + '</div>' +
-        '</div>';
-    }
-
-    return '' +
-      '<section class="view view--map">' +
-        '<div class="map__head">' +
-          '<div class="map__wagonno">Вагон ' + n + '</div>' +
-          '<h2 class="h2">' + (task ? task.title : '') + '</h2>' +
-        '</div>' +
-        '<div class="train">' + wagons + '</div>' +
-        '<div class="row">' +
-          '<button class="btn btn--primary" data-action="to-story">К вагону</button>' +
-          '<button class="btn" data-action="to-final">Итоги</button>' +
-        '</div>' +
-      '</section>';
+    return journey.route(n, taskForWagon(n).chapter);
   }
 
-  /* ---------- экран 5: задание ---------- */
+  /* ---------- экран 5: вступление и задание ---------- */
 
   function viewStory() {
     const task = taskForWagon(state.currentWagon);
@@ -912,9 +831,7 @@
   }
 
   function hardReset() {
-    if (revealTimer) { clearInterval(revealTimer); revealTimer = null; }
     state = initialState();
-    ui.revealed = 8;
     ui.hintOpen = false;
     try { localStorage.removeItem(KEY); } catch (e) { }
     render();

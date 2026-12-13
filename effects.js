@@ -66,17 +66,18 @@ const festiveLights = {
   bridge: [[835,37],[894,50],[751,36],[599,25],[785,305],[883,201],[527,99]],
   platform: [[25,77],[72,44],[165,456],[66,338],[107,405],[139,9]],
 };
-let winter = null;
+let winter = null, wagon = 1;
 
 function snowfall(ctx, t) {
   ctx.globalCompositeOperation = 'lighter';
-  for (const [x,y] of festiveLights[winter]) {
+  for (const [x,y] of festiveLights[winter] || []) {
     const power = .52 + .32*Math.sin(2*t+x);
     draw(ctx,gold,x,y,50,50,power);
     draw(ctx,white,x,y,9,9,power);
   }
   ctx.globalCompositeOperation = 'source-over';
-  for (let i=0; i<(light ? 48 : motes.length); i++) {
+  const count = scene === 'pass' ? 22 + 12 * wagon : motes.length;
+  for (let i=0; i<(light ? Math.floor(count*.4) : count); i++) {
     const [u,v,z] = motes[i];
     const x = (u*1020 + t*(15+34*z))%1020 - 30 + 14*Math.sin(t+v*60);
     const y = (v*580 + t*(26+58*z))%580 - 20;
@@ -94,7 +95,8 @@ function draw(ctx, tile, x, y, w, h, alpha) {
 function atmosphere(t) {
   const ctx = weather;
   ctx.clearRect(0,0,960,540);
-  if (winter) return snowfall(ctx,t);
+  if (winter || scene === 'pass') return snowfall(ctx,t);
+  if (scene === 'saloon') return;
   if (scene === 1) {
     const count = light ? 12 : 24;
     for (let i = 0; i < count; i++) {
@@ -165,14 +167,15 @@ function curtain(t) {
 }
 
 
-function show(id, src, withSteam = false, festiveCover = null) {
+function show(id, src, withSteam = false, festiveCover = null, number = 1) {
+  wagon = number;
   winter = festiveCover;
   scene = id;
   age = 0;
   camera.classList.toggle('station', id === 0 && !winter);
   camera.classList.toggle('arrival', id === 1);
   get('land').src = src;
-  if (!winter) get('front').src = src;
+  if (!winter && typeof id === 'number') get('front').src = src;
   transition = withSteam && !paused ? .85 : null;
   steam.canvas.hidden = transition === null;
   paint();
@@ -180,7 +183,7 @@ function show(id, src, withSteam = false, festiveCover = null) {
 
 function paint() {
   if (scene < 0) return;
-  const zoom = 1-Math.exp(-age/7);
+  const zoom = scene === 'saloon' ? 0 : 1-Math.exp(-age/7);
   camera.style.transform = 'scale(' + (1 + zoom*(scene === 1 ? .105 : .065)) + ')';
   get('near').style.transform = 'scale(' + (1 + zoom*(scene === 1 ? .078 : .043)) + ')';
   atmosphere(age);
