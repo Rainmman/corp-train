@@ -4,15 +4,81 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Новое дело банды Отчаянных тексторезов</title>
+<link rel="stylesheet" href="effects.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="bg" id="bg"></div>
+  <div class="bg" id="bg" aria-hidden="true">
+    <div id="camera">
+      <img id="land" alt="">
+      <canvas id="weather"></canvas>
+      <div id="near">
+        <img id="front" alt="">
+        <i class="window"></i>
+      </div>
+      <i class="lamp"></i>
+    </div>
+  </div>
   <div class="veil"></div>
+  <canvas id="steam" aria-hidden="true" hidden></canvas>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="leather">
+        <stop stop-color="#180f0e"/><stop offset=".65" stop-color="#4a291b"/><stop offset="1" stop-color="#aa5829"/>
+      </linearGradient>
+      <linearGradient id="brass">
+        <stop stop-color="#754021"/><stop offset=".45" stop-color="#ffe099"/><stop offset="1" stop-color="#934b22"/>
+      </linearGradient>
+      <g id="grip" stroke="#23130b" stroke-width="3" fill="url(#brass)">
+        <rect x="255" y="124" width="40" height="132" rx="7" fill="#311e15"/>
+        <circle cx="275" cy="142" r="6"/><circle cx="275" cy="239" r="6"/>
+        <rect x="268" y="152" width="14" height="75" rx="6"/>
+      </g>
+      <g id="rider" stroke="#190f0c" stroke-width="3" stroke-linejoin="round">
+        <!-- Far boot, coat tails and forward leg. -->
+        <path fill="#201716" d="M125 248L165 253 100 347 56 424 82 436Q92 449 76 450H36L20 442 27 423 15 420 58 349 54 338Z"/>
+        <path fill="url(#leather)" d="M119 229L188 237 231 320 225 340 222 423 255 435Q266 447 251 449H188V437L179 434 183 338 132 294 83 355 37 346 78 264Z"/>
+        <path fill="#1d1210" d="M172 329L232 329 221 417 184 420Z"/>
+        <path fill="none" stroke="#ae7040" d="M182 341L202 354 224 340M186 408L221 405M59 361L77 375"/>
+        <path fill="url(#leather)" d="M143 122Q106 126 96 164L91 211 54 291 122 278 129 250 182 248 176 181 196 153Z"/>
+        <path fill="#271712" d="M91 222L181 214 184 233 86 242Z"/>
+        <rect x="151" y="218" width="25" height="17" rx="3" fill="url(#brass)"/>
+        <path fill="#754024" d="M98 225L136 222 127 280 110 289 97 278Z"/>
+        <circle cx="115" cy="241" r="5" fill="#eaae63"/>
+        <!-- Profile under a broad felt hat. -->
+        <path fill="#bc7140" d="M135 68L201 67 203 88 214 102 205 105 200 124 177 132 157 149 122 119Z"/>
+        <path fill="#251711" d="M124 66L197 75 177 86 170 106 183 114 202 106 202 127 173 142 151 120 113 127 123 108 108 112Z"/>
+        <path fill="#f4c085" stroke="none" d="M198 82L209 100 201 98Z"/>
+        <path d="M181 89L198 86M186 117L202 116"/>
+        <path fill="url(#leather)" d="M114 68L135 19Q142 11 159 19L191 16Q203 19 204 67Z"/>
+        <path fill="currentColor" d="M119 50L204 48 205 65 113 68Z"/>
+        <path fill="url(#leather)" d="M53 43Q120 74 247 57Q251 77 180 80Q76 84 53 43Z"/>
+        <path fill="none" stroke="#ecb566" d="M59 47Q127 75 246 58"/>
+        <path fill="currentColor" d="M122 111L186 137 175 176 134 139 63 148 87 133 49 111 118 122Z"/>
+        <!-- Both hands meet the same fixed rail. -->
+        <path fill="url(#leather)" d="M166 143L211 157 258 149 269 178 208 191 173 181Z"/>
+        <path fill="#c18750" d="M251 154L278 151 289 157 287 174 262 178Z"/>
+        <path fill="url(#leather)" d="M141 143Q113 145 121 172L191 217 260 223 267 194 208 185 171 153Z"/>
+        <path fill="none" stroke="#be7842" d="M139 144L164 150 207 185 255 194"/>
+        <path fill="#c78c53" d="M255 195L269 188 288 196 286 214 257 219Z"/>
+        <path fill="none" stroke-width="2" d="M277 159L288 161M277 165L288 167M275 201L287 203M275 207L285 209"/>
+      </g>
+    </defs>
+  </svg>
+  <div class="doors" aria-hidden="true">
+    <div class="leaf"><svg viewBox="0 0 300 460"><use href="#grip"/><use href="#rider"/></svg></div>
+    <div class="leaf"><svg viewBox="0 0 300 460"><use href="#grip"/><use href="#rider"/></svg></div>
+  </div>
 
   <div id="app">
     <header class="topbar" id="topbar">
       <button class="btn btn--ghost btn--back" id="backBtn" data-action="back">← Назад</button>
+      <nav class="effects" aria-label="Эффекты">
+        <button id="quality" title="Качество эффектов">Качество · Высокое</button>
+        <button id="pause" title="Пауза" aria-label="Пауза">
+          <svg viewBox="0 0 16 16"><path d="M5 2v12M11 2v12"/></svg>
+        </button>
+      </nav>
     </header>
     <main class="screen" id="screen"></main>
   </div>
@@ -41,6 +107,7 @@
   </div>
 
   <script src="people-data.js"></script>
+  <script src="effects.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

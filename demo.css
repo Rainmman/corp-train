@@ -1,0 +1,34 @@
+* { box-sizing: border-box }
+body { margin: 0; background: #090604; display: grid; place-items: center; height: 100dvh }
+main {
+  position: relative; overflow: hidden; isolation: isolate;
+  width: min(100vw, 177.77778dvh); aspect-ratio: 16/9;
+  font-size: min(1vw, 1.77778dvh); color: #fff1cf;
+}
+.shade { position: absolute; inset: 0 }
+.shade { background: linear-gradient(transparent 53%,#10060438 65%,#0d0402d9 100%),radial-gradient(ellipse at center, transparent 52%,#13060370) }
+section { position: absolute; inset: auto 0 6%; text-align: center; opacity: 0; will-change: transform, opacity }
+.ornament { display: flex; align-items: center; justify-content: center; gap: .65em; font-size: 1.9em; color: #ffcf76; text-shadow: 0 0 .7em #ff7e14 }
+.ornament::before,.ornament::after { content: ""; width: 8em; height: 1px; background: linear-gradient(90deg, transparent,#ffce7c) }
+.ornament::after { transform: rotate(180deg) }
+h1 {
+  margin: .04em 0 .38em; font: bold 5.45em/1.06 Georgia,serif; text-transform: uppercase;
+  letter-spacing: .045em; text-shadow: 0 .035em #b8793e,0 .08em #4a2011,0 .1em .25em #100300,0 0 .5em #170701;
+}
+button { font: inherit; cursor: pointer; color: inherit }
+button:focus-visible { outline: 3px solid white; outline-offset: 4px }
+#action {
+  font: bold 1.27em Georgia,serif; text-transform: uppercase; letter-spacing: .085em;
+  background: linear-gradient(#ffdb8c,#e7a349); color: #351704;
+  padding: .95em 2.2em; border: 1px solid #ffe6ab; border-radius: .24em;
+  box-shadow: inset 0 0 0 .16em #f5c06d,inset 0 0 0 .23em #935a26,0 .22em #8d4922,0 .4em 1em #120500;
+}
+#action::after { content: ' ➜'; margin-left: .6em }
+.arrival #action::after { content: ' ↻' }
+#action:hover { filter: brightness(1.12) }
+#action:active { transform: translateY(2px) }
+nav { position: absolute; right: 2em; top: 2em; display: flex; gap: .55em; font: 1.03em Arial,sans-serif }
+nav button { background: #190e09ad; border: 1px solid #ffdf9f66; border-radius: 2em; height: 3em; padding: 0 1.25em }
+nav button:hover { background: #29170d }
+#pause { width: 3em; padding: .83em }
+svg { width: 100%; height: 100%; stroke: currentColor; stroke-width: 3; fill: currentColor }

@@ -53,6 +53,8 @@
       wagon: 1,
       type: 'a',
       title: 'Сто к одному: что в дороге нужно',
+      chapter: 'Шесть пустых крючков',
+      story: 'Вы стучите в дверь. В ответ кто-то отодвигает засов, но лишь на палец. «Свои? Тогда скажите, что пропало с моих шести крючков. Утром я развесил тут всё, что ковбой берёт в дорогу. Револьвер при мне, его не считайте».',
       text: 'Банда называет версии, ведущий открывает подходящую ячейку. «Мимо» — если версии на табло нет. Очки считаются сами.',
       hint: 'Если банда молчит дольше десяти секунд — подскажите первую букву ответа.',
       game: {
@@ -71,6 +73,8 @@
       wagon: 2,
       type: 'b',
       title: 'Поле чудес: главный аргумент',
+      chapter: 'Последнее слово',
+      story: 'За дверью спорят о цене билета. Вдруг наступает тишина. Из-под двери выползает билет с девятью дырками. «Ковбой привёл один веский аргумент, — шепчет кондуктор. — Назовёте его по буквам — поедете бесплатно».',
       text: 'Банда называет буквы по одной. Есть буква — открывается, нет — промах и буква зачёркивается.',
       hint: 'Слово начинается с той же буквы, что и «разговор».',
       game: {
@@ -82,6 +86,8 @@
       wagon: 3,
       type: 'c',
       title: 'Порядок: как грабят поезд',
+      chapter: 'План на салфетках',
+      story: 'Ветер несёт по крыше шесть салфеток. Вы ловите последнюю за самый край и узнаёте почерк главаря. Это же ваш план! Судя по верхней салфетке, вы уже уходите в закат. А золото всё ещё в поезде. Восстановите порядок событий.',
       text: 'Ведущий читает названия, банда расставляет этапы. Клик по карточке — выбор, клик по другой — обмен местами. «Проверить» красит верное зелёным, ошибки красным.',
       hint: '',
       game: {
@@ -100,6 +106,8 @@
       wagon: 4,
       type: 'd',
       title: 'Счётчик: фильмы про Дикий Запад',
+      chapter: 'Сеанс для призраков',
+      story: 'В щели между досками мелькают чёрно-белые кадры. По ту сторону двери сидят призраки в ковбойских шляпах. «Сорок лет смотрим одну и ту же ленту, — вздыхает киномеханик. — Что ещё можно показать про Дикий Запад?» Называйте фильмы по очереди.',
       text: 'Банда называет фильмы по очереди. Ведущий считает кликами. Победы нет — закрываете вручную, когда темп упал.',
       hint: 'Спорные ответы считайте, если банда может назвать год.',
       game: {
@@ -110,6 +118,8 @@
       wagon: 5,
       type: 'a',
       title: 'Сто к одному: что в сундуке',
+      chapter: 'Сундук с характером',
+      story: 'За стеной что-то тяжело ворочается. «Да нет же, я не набит золотом под завязку!» — басит чей-то голос. Вы заглядываете в замочную скважину. Говорит сундук. Он обещает открыть крышку, если вы угадаете, что ещё он хранит. У него шесть секретов.',
       text: 'Банда называет версии, ведущий открывает ячейки. Очки складываются внизу табло.',
       hint: 'Самая популярная версия — то, чего в сундуке больше всего.',
       game: {
@@ -128,6 +138,8 @@
       wagon: 6,
       type: 'b',
       title: 'Поле чудес: где ночует ковбой',
+      chapter: 'Номер под звёздами',
+      story: 'К двери прибита гостиничная книга. Один из гостей вывел в ней: «Спал как убитый. Вместо потолка — звёзды. Утром разбудила лошадь». Дождь размыл название места. Осталось шесть пустых клеток. Восстановите запись по буквам.',
       text: 'Буквы называются по одной. Промахи считаются, но игру это не останавливает.',
       hint: 'Там нет ни одного дерева.',
       game: {
@@ -139,6 +151,8 @@
       wagon: 7,
       type: 'c',
       title: 'Порядок: как собран состав',
+      chapter: 'Поезд без начала',
+      story: 'Вы нащупываете в темноте маленький поезд. Стоит повернуть колёсико, и где-то впереди гудит настоящий гудок. Похоже, игрушка управляет составом. Только кто-то перепутал все вагоны. Соберите их по порядку, от головы до хвоста.',
       text: 'Банда расставляет вагоны от головы состава к хвосту. Затем «Проверить».',
       hint: 'Сразу за паровозом всегда идёт почта.',
       game: {
@@ -157,6 +171,8 @@
       wagon: 8,
       type: 'd',
       title: 'Счётчик: города золотой лихорадки',
+      chapter: 'Цена последней двери',
+      story: 'Из окошка выглядывает старый старатель. На ладони у него горсть самородков. «За каждое место, где люди искали золото, отдам вам по одному». Он подбрасывает первый самородок и ловит его на лету. Какие города и края вы назовёте?',
       text: 'Банда называет города и места, где искали золото. Ведущий считает кликами.',
       hint: 'Принимайте и вымышленные города из вестернов.',
       game: {
@@ -204,7 +220,7 @@
     const s = initialState();
     if (!data || typeof data !== 'object') return s;
 
-    const screens = ['start', 'checkin', 'draw', 'map', 'task', 'final'];
+    const screens = ['start', 'checkin', 'draw', 'map', 'story', 'task', 'final'];
     if (screens.indexOf(data.screen) !== -1) s.screen = data.screen;
 
     if (Array.isArray(data.arrived)) {
@@ -231,7 +247,7 @@
         s.timer.remaining = Math.ceil(ms / 1000);
       }
     }
-    if (s.screen === 'task' && s.currentWagon > TASKS.length) s.screen = 'map';
+    if (['story','task'].includes(s.screen) && s.currentWagon > TASKS.length) s.screen = 'map';
     if (s.screen === 'map' && s.currentWagon > TASKS.length) s.screen = 'final';
     return s;
   }
@@ -342,6 +358,7 @@
       case 'checkin': return 'img/start.jpg';
       case 'draw': return 'img/map.jpg';
       case 'map': return 'img/map.jpg';
+      case 'story':
       case 'task': {
         const n = Math.min(TASKS.length, Math.max(1, state.currentWagon));
         return 'img/wagon' + n + '.jpg';
@@ -351,18 +368,24 @@
     }
   }
 
-  function renderBg() {
-    $('#bg').style.backgroundImage = 'url("' + bgSource() + '"), ' + FALLBACK_BG;
+  function renderBg(previous) {
+    const src = bgSource();
+    const scene = {start:0, checkin:0, draw:1, map:1, story:state.currentWagon + 1, task:state.currentWagon + 1, final:10};
+    $('#bg').style.backgroundImage = FALLBACK_BG;
+    const entering = previous === 'story' && state.screen === 'task' && !document.body.classList.contains('still');
+    $('.doors').classList.toggle('opening', entering);
+    effects.show(scene[state.screen], src, previous && !entering);
   }
 
   function renderTopbar() {
-    const backable = ['checkin', 'draw', 'map', 'task'].indexOf(state.screen) !== -1;
+    const backable = ['checkin', 'draw', 'map', 'story', 'task'].indexOf(state.screen) !== -1;
     $('#backBtn').classList.toggle('hidden', !backable);
   }
 
   function render() {
+    const previous = document.body.dataset.screen;
     document.body.dataset.screen = state.screen;
-    renderBg();
+    if (previous !== state.screen) renderBg(previous);
     renderTopbar();
 
     const main = $('#screen');
@@ -372,11 +395,13 @@
       case 'checkin': html = viewCheckin(); break;
       case 'draw': html = viewDraw(); break;
       case 'map': html = viewMap(); break;
+      case 'story': html = viewStory(); break;
       case 'task': html = viewTask(); break;
       case 'final': html = viewFinal(); break;
       default: html = viewStart();
     }
     main.innerHTML = html;
+    if (previous !== state.screen) main.firstElementChild.classList.add('enter');
 
     if (state.screen === 'draw') paintTeams();
     if (state.screen === 'task') updateTimerDisplay();
@@ -442,11 +467,11 @@
       '</section>';
   }
 
-  function paintTeams() {
+  function paintTeams(dealing) {
     const box = $('#teams');
     if (!box) return;
     let html = '';
-    for (let i = 0; i < 8; i++) {
+    for (let i = dealing ? ui.revealed - 1 : 0; i < (dealing ? ui.revealed : 8); i++) {
       const visible = i < ui.revealed;
       const names = state.teams ? state.teams[i] : [];
       let body;
@@ -462,7 +487,18 @@
       html += '<article class="team' + (visible ? '' : ' team--pending') + '">' +
         '<h3>Банда ' + (i + 1) + '</h3>' + body + '</article>';
     }
-    box.innerHTML = html;
+    if (!dealing) {
+      box.innerHTML = html;
+      return;
+    }
+    const index = ui.revealed - 1;
+    box.children[index].outerHTML = html;
+    if (!document.body.classList.contains('still')) {
+      box.children[index].animate([
+        {opacity:0, transform:'perspective(800px) rotateY(-80deg) translateY(-24px) scale(.88)'},
+        {opacity:1, transform:'none'}
+      ], {duration:420, easing:'ease-out'});
+    }
   }
 
   function dealTeams() {
@@ -479,7 +515,7 @@
     if (revealTimer) clearInterval(revealTimer);
     revealTimer = setInterval(function () {
       ui.revealed += 1;
-      paintTeams();
+      paintTeams(true);
       if (ui.revealed >= 8) {
         clearInterval(revealTimer);
         revealTimer = null;
@@ -513,13 +549,23 @@
         '<div class="map__team">' + (task ? 'Делает банда ' + task.wagon : '') + '</div>' +
         '<div class="train">' + wagons + '</div>' +
         '<div class="row">' +
-          '<button class="btn btn--primary" data-action="to-task">Задание</button>' +
+          '<button class="btn btn--primary" data-action="to-story">К вагону</button>' +
           '<button class="btn" data-action="to-final">Итоги</button>' +
         '</div>' +
       '</section>';
   }
 
   /* ---------- экран 5: задание ---------- */
+
+  function viewStory() {
+    const task = taskForWagon(state.currentWagon);
+    return '<section class="view view--story">' +
+      '<div class="chapter">Вагон ' + task.wagon + ' &nbsp; ✦ &nbsp; Банда ' + task.wagon + '</div>' +
+      '<h2>' + task.chapter + '</h2>' +
+      '<p>' + task.story + '</p>' +
+      '<button class="btn btn--primary" data-action="to-task">Открыть вагон</button>' +
+      '</section>';
+  }
 
   function viewTask() {
     const task = taskForWagon(state.currentWagon);
@@ -777,6 +823,10 @@
     return { task: task, g: gameState(task) };
   }
 
+  function accent(selector) {
+    document.querySelectorAll(selector).forEach(node => node.classList.add('accent'));
+  }
+
   function handleAction(action, el) {
     // Игры привязаны к текущему вагону.
     const cur = currentGame();
@@ -793,6 +843,7 @@
         else state.arrived.splice(i, 1);
         state.arrived.sort((a, b) => PEOPLE.indexOf(a) - PEOPLE.indexOf(b));
         render();
+        accent('.person--in[data-name="' + CSS.escape(name) + '"]');
         break;
       }
 
@@ -828,6 +879,10 @@
         go('map');
         break;
 
+      case 'to-story':
+        go('story');
+        break;
+
       case 'to-task':
         ui.hintOpen = false;
         go('task');
@@ -848,6 +903,9 @@
         if (state.giftsOpened < GIFTS.length) {
           state.giftsOpened += 1;
           render();
+          const gift = $('.gifts').lastElementChild;
+          gift.classList.add('unwrapped');
+          gift.scrollIntoView({block:'nearest'});
         }
         break;
 
@@ -871,7 +929,7 @@
         break;
 
       case 'back': {
-        const backTo = { checkin: 'start', draw: 'checkin', map: 'draw', task: 'map' }[state.screen];
+        const backTo = { checkin: 'start', draw: 'checkin', map: 'draw', story: 'map', task: 'story' }[state.screen];
         if (backTo) go(backTo);
         break;
       }
@@ -880,6 +938,7 @@
         if (!cur || cur.task.type !== 'a') return;
         cur.g.opened[Number(el.dataset.idx)] = true;
         render();
+        accent('.cell:nth-child(' + (Number(el.dataset.idx) + 1) + ')');
         break;
 
       case 'miss':
@@ -897,6 +956,9 @@
           cur.g.misses += 1;
         }
         render();
+        document.querySelectorAll('.slot').forEach(slot => {
+          if (slot.textContent === letter) slot.classList.add('accent');
+        });
         break;
       }
 
@@ -914,6 +976,9 @@
           cur.g.order[slot] = t;
           cur.g.selected = null;
           cur.g.checked = false;
+          render();
+          accent('.ord:nth-child(' + (a+1) + '), .ord:nth-child(' + (slot+1) + ')');
+          break;
         }
         render();
         break;
@@ -930,12 +995,14 @@
         if (!cur || cur.task.type !== 'd') return;
         cur.g.count += 1;
         render();
+        accent('.scoreboard__num');
         break;
 
       case 'counter-minus':
         if (!cur || cur.task.type !== 'd') return;
         cur.g.count = Math.max(0, cur.g.count - 1);
         render();
+        accent('.scoreboard__num');
         break;
 
       case 'noop':
@@ -955,7 +1022,8 @@
       start: '[data-action="start"]',
       checkin: '[data-action="to-draw"]',
       draw: '[data-action="to-map"]',
-      map: '[data-action="to-task"]',
+      map: '[data-action="to-story"]',
+      story: '[data-action="to-task"]',
       task: null,           // на экране задания пробел не листает вагон
       final: '[data-action="next-gift"]'
     }[state.screen];
@@ -984,7 +1052,7 @@
 
     if (e.key === ' ' || e.code === 'Space') {
       e.preventDefault();
-      pressMain();
+      if (!e.repeat) pressMain();
       return;
     }
 

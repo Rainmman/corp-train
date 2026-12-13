@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ограбление поезда · Станция Заря</title>
+<link rel="stylesheet" href="effects.css">
+<link rel="stylesheet" href="demo.css">
+<main>
+  <div id="camera" aria-hidden="true">
+    <img id="land" src="img/start.jpg" alt="">
+    <canvas id="weather"></canvas>
+    <div id="near">
+      <img id="front" src="img/start.jpg" alt="">
+      <i class="window"></i>
+    </div>
+    <i class="lamp"></i>
+  </div>
+  <div class="shade"></div>
+  <section>
+    <div class="ornament" aria-hidden="true">✦</div>
+    <h1>Ограбление поезда</h1>
+    <button id="action" disabled>Начать ограбление</button>
+  </section>
+  <canvas id="steam" aria-hidden="true" hidden></canvas>
+  <nav aria-label="Воспроизведение">
+    <button id="quality" title="Переключить качество">Качество · Высокое</button>
+    <button id="pause" aria-label="Пауза" title="Пауза" disabled>
+      <svg viewBox="0 0 16 16"><path d="M5 2v12M11 2v12"/></svg>
+    </button>
+  </nav>
+</main>
+<script src="effects.js"></script>
+<script src="demo.js"></script>
+</html>

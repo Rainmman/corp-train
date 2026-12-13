@@ -20,7 +20,8 @@ const H = parseInt(process.argv[3], 10) || 1080;
   const tag = W + 'x' + H;
 
   async function shot(name) {
-    await page.waitForTimeout(250);
+    // Wait for the steam, sliding doors and opening titles to clear.
+    await page.waitForTimeout(name.includes('task') ? 2350 : 1350);
     await page.screenshot({ path: path.join(SHOTS, tag + '-' + name + '.png') });
     console.log('  ' + tag + '-' + name + '.png');
   }
@@ -47,20 +48,16 @@ const H = parseInt(process.argv[3], 10) || 1080;
   await page.click('[data-action="to-map"]');
   await shot('4-map');
 
-  await page.click('[data-action="to-task"]');
-  await shot('5-task-a');
-
-  await page.click('[data-action="wagon-done"]');
-  await page.click('[data-action="to-task"]');
-  await shot('6-task-b');
-
-  for (let n = 2; n <= 8; n++) {
-    await page.click('[data-action="wagon-done"]', { force: true });
-    if (n < 8) {
-      await page.click('[data-action="to-task"]', { force: true });
-      if (n === 2) await shot('7-task-c');
-      if (n === 3) await shot('8-task-d');
+  for (let n = 1; n <= 8; n++) {
+    await page.click('[data-action="to-story"]');
+    await shot('story-' + n);
+    await page.click('[data-action="to-task"]');
+    if (n === 1) {
+      await page.waitForTimeout(710);
+      await page.screenshot({ path: path.join(SHOTS, tag + '-cowboys.png') });
     }
+    if (n <= 4) await shot((4 + n) + '-task-' + 'abcd'[n-1]);
+    await page.click('[data-action="wagon-done"]');
   }
   await page.click('[data-action="next-gift"]', { force: true });
   await page.click('[data-action="next-gift"]', { force: true });

@@ -1,0 +1,25 @@
+#camera, #camera img, #weather, #steam, #near { position: absolute; inset: 0; width: 100%; height: 100% }
+#camera { transform-origin: 80% 47%; will-change: transform }
+#camera.arrival { transform-origin: 9% 42% }
+#near { transform-origin: 25% 50%; will-change: transform }
+/* Follow the wooden wall, barrel and platform. Fade the join across the boards. */
+#front {
+  clip-path: polygon(0 0,49.5% 0,49.5% 49.8%,54.5% 49.8%,56.6% 57%,56.6% 68%,65% 85%,65% 100%,0 100%);
+  mask-image: linear-gradient(transparent 10%, black 37% 65%, transparent 85%);
+}
+.arrival #near { transform-origin: 12% 59% }
+.arrival #front {
+  clip-path: polygon(1.8% 51.4%,3% 51.4%,3% 47%,5.8% 47%,5.8% 51.5%,27.6% 53.5%,27.6% 52%,29.7% 52%,29.7% 54%,30.95% 54.5%,30.95% 65.4%,30% 65.4%,31% 90%,26% 90%,27% 65.5%,6.8% 66.7%,8% 94%,2% 94%,2.6% 66.7%,1.8% 66.7%);
+  mask-image: linear-gradient(black 67%,transparent 82%);
+}
+#near i, #camera > i { position: absolute; border-radius: 50%; background: radial-gradient(#fff9ba, #ffc35599 9%,#ff790031 36%,transparent 70%); will-change: opacity }
+.lamp { width: 15%; aspect-ratio: 1; left: 49.6%; top: 11.3% }
+.window { width: 13%; aspect-ratio: 1; left: 30.7%; top: 34.5% }
+#camera:not(.station) i { display: none }
+
+#camera:not(.station):not(.arrival) { transform-origin: 50% 54% }
+#camera:not(.station):not(.arrival) #near { transform-origin: 50% 65% }
+#camera:not(.station):not(.arrival) #front {
+  clip-path: none;
+  mask-image: linear-gradient(transparent 66%, black 83%);
+}

@@ -142,7 +142,14 @@ async function dealWith(browser, n) {
   console.log('\n== задание, вагон 1 (сто к одному) ==');
   await page.keyboard.press('Space');
   await page.waitForTimeout(150);
-  eq('пробел с карты открывает задание', await screen(page), 'task');
+  eq('пробел с карты открывает вступление', await screen(page), 'story');
+  await page.reload();
+  eq('F5 сохраняет вступление', await screen(page), 'story');
+  await click(page, 'back');
+  eq('из вступления назад на карту', await screen(page), 'map');
+  await click(page, 'to-story');
+  await page.keyboard.press('Space');
+  eq('пробел из вступления открывает задание', await screen(page), 'task');
   eq('шесть ячеек', await count(page, '.cell'), 6);
   check('текст задания выводится', (await text(page, '.task__text')).length > 20,
     await text(page, '.task__text'));
@@ -191,6 +198,7 @@ async function dealWith(browser, n) {
   eq('текущий стал 2', await text(page, '.wagon--current .wagon__num'), '2');
 
   console.log('\n== вагон 2 (поле чудес) ==');
+  await click(page, 'to-story');
   await click(page, 'to-task');
   eq('девять слотов слова', await count(page, '.slot'), 9);
   await page.locator('[data-letter="А"]').click({ force: true });
@@ -206,6 +214,7 @@ async function dealWith(browser, n) {
   eq('вагон 2 пройден', await count(page, '.wagon--done'), 2);
 
   console.log('\n== вагон 3 (порядок) ==');
+  await click(page, 'to-story');
   await click(page, 'to-task');
   eq('шесть карточек порядка', await count(page, '.ord'), 6);
   await page.locator('.ord').nth(0).click({ force: true });
@@ -221,6 +230,7 @@ async function dealWith(browser, n) {
   eq('вагон 3 пройден', await count(page, '.wagon--done'), 3);
 
   console.log('\n== вагон 4 (счётчик) ==');
+  await click(page, 'to-story');
   await click(page, 'to-task');
   await click(page, 'counter-plus');
   await click(page, 'counter-plus');
@@ -231,6 +241,7 @@ async function dealWith(browser, n) {
 
   console.log('\n== до финала ==');
   for (let n = 5; n <= 8; n++) {
+    await click(page, 'to-story');
     await click(page, 'to-task');
     eq('открылось задание вагона ' + n, await text(page, '.task__no'), 'ВАГОН ' + n);
     await click(page, 'wagon-done');
@@ -298,6 +309,7 @@ async function dealWith(browser, n) {
     await p.screenshot({ path: path.join(SHOTS, 'draw-' + w + '.png') });
     await click(p, 'to-map');
     await p.screenshot({ path: path.join(SHOTS, 'map-' + w + '.png') });
+    await click(p, 'to-story');
     await click(p, 'to-task');
     const ofX3 = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     check(w + 'x' + h + ': нет прокрутки на задании', ofX3 <= 0, ofX3);
