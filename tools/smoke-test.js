@@ -40,6 +40,10 @@ const count = (page, sel) => page.locator(sel).count();
 async function click(page, action, wait) {
   await page.click('[data-action="' + action + '"]', { force: true });
   await page.waitForTimeout(wait === undefined ? 120 : wait);
+  if (action === 'wagon-done') {
+    eq('после вагона — сюжетная вставка', await screen(page), 'episode');
+    await page.keyboard.press('Space');
+  }
 }
 
 async function dealWith(browser, n) {
@@ -205,7 +209,7 @@ async function dealWith(browser, n) {
   eq('промахи пережили F5', await text(page, '.misses'), 'Промахи: 1');
 
   await click(page, 'wagon-done');
-  eq('после «Пройдено» — карта', await screen(page), 'map');
+  eq('после вставки — карта', await screen(page), 'map');
   eq('вагон 1 пройден', await count(page, '.wagon--done'), 1);
   eq('текущий стал 2', await text(page, '.wagon--current .wagon__num'), '2');
 

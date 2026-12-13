@@ -60,6 +60,8 @@ const H = parseInt(process.argv[3], 10) || 1080;
     }
     if (n <= 4) await shot((4 + n) + '-task-' + 'abcd'[n-1]);
     await page.click('[data-action="wagon-done"]');
+    await shot('episode-' + n);
+    await page.keyboard.press('Space');
   }
   await page.click('[data-action="next-gift"]', { force: true });
   await page.click('[data-action="next-gift"]', { force: true });

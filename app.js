@@ -87,7 +87,7 @@
       type: 'c',
       title: 'Порядок: как грабят поезд',
       chapter: 'План на салфетках',
-      story: 'Ветер несёт по крыше шесть салфеток. Вы ловите последнюю за самый край и узнаёте почерк главаря. Это же ваш план! Судя по верхней салфетке, вы уже уходите в закат. А золото всё ещё в поезде. Восстановите порядок событий.',
+      story: 'Ветер несёт по крыше шесть салфеток. Вы ловите последнюю за самый край и узнаёте почерк главаря. Это же ваш план! Судя по верхней салфетке, вы уже уходите в закат. А добыча всё ещё в поезде. Восстановите порядок событий.',
       text: 'Ведущий читает названия, банда расставляет этапы. Клик по карточке — выбор, клик по другой — обмен местами. «Проверить» красит верное зелёным, ошибки красным.',
       hint: '',
       game: {
@@ -97,7 +97,7 @@
           'Собрать банду',
           'Договориться с кочегаром',
           'Остановить состав',
-          'Вынести золото',
+          'Вынести добычу',
           'Уйти в закат'
         ]
       }
@@ -190,6 +190,17 @@
 
   const $ = (sel, root) => (root || document).querySelector(sel);
   const chaseViews = ['ridge', 'bridge', 'platform'];
+  // «Ограбление в полночь». Эпизоды привязаны к пути, а не к мини-играм.
+  const episodes = [
+    ['Нашли план сейфа!', 'Внутри — новогодние подарки. По ключу в каждом вагоне.'],
+    ['Вон он, сейф!', 'В восьмом вагоне, у самого паровоза.'],
+    ['За тоннелем — досмотр', 'Если поезд остановят, ограбление сорвётся.'],
+    ['Перехватили телеграмму', '«Поезд задержать, нельзя пропустить!»'],
+    ['Давайте сюда чернила!', 'Сдвинем запятую на одно слово…'],
+    ['«Поезд задержать нельзя<em>,</em> пропустить!»', 'Сработало! Едем без досмотра.'],
+    ['Часы бьют полночь!', 'Найдите последний ключ до двенадцатого удара.'],
+    ['Восемь щелчков. Сейф открыт!', 'Хватайте подарки! Уходим!']
+  ];
   function chaseImage(key) {
     return 'image-variants/start-newyear-' + key + '.png';
   }
@@ -250,6 +261,8 @@
         s.timer.remaining = Math.ceil(ms / 1000);
       }
     }
+    // При обновлении во время вставки продолжить с уже заработанным ключом.
+    if (data.screen === 'episode') s.screen = 'map';
     if (['story','task'].includes(s.screen) && s.currentWagon > TASKS.length) s.screen = 'map';
     if (s.screen === 'map' && s.currentWagon > TASKS.length) s.screen = 'final';
     return s;
@@ -360,6 +373,7 @@
       case 'start': return chaseImage(chaseViews[0]);
       case 'checkin': return 'img/start.jpg';
       case 'draw': return 'img/saloon.webp';
+      case 'episode': return episodeImage(state.currentWagon - 1);
       case 'map': return state.currentWagon < 5 ? 'img/pass.webp' : 'img/midnight.webp';
       case 'story':
       case 'task': {
@@ -373,7 +387,7 @@
 
   function renderBg(previous) {
     const src = bgSource();
-    const scene = {start:0, checkin:0, draw:'saloon', map:'pass', story:state.currentWagon + 1, task:state.currentWagon + 1, final:10};
+    const scene = {start:0, checkin:0, draw:'saloon', map:'pass', story:state.currentWagon + 1, task:state.currentWagon + 1, episode:'episode', final:10};
     $('#bg').style.backgroundImage = FALLBACK_BG;
     const entering = previous === 'story' && state.screen === 'task' && !document.body.classList.contains('still');
     $('.doors').classList.toggle('opening', entering);
@@ -386,7 +400,8 @@
       $('#land').style.setProperty('--sky', skies[state.currentWagon - 1]);
     }
     document.body.classList.toggle('winter', !!winter);
-    effects.show(scene[state.screen], src, previous && !entering, winter, state.currentWagon);
+    const cut = state.screen === 'episode';
+    effects.show(scene[state.screen], src, previous && !entering && !cut, winter, state.currentWagon - (cut ? 1 : 0));
   }
 
   const crew = $('#crew');
@@ -463,13 +478,24 @@
       case 'map': html = viewMap(); break;
       case 'story': html = viewStory(); break;
       case 'task': html = viewTask(); break;
+      case 'episode': html = viewEpisode(state.currentWagon - 1); break;
       case 'final': html = viewFinal(); break;
       default: html = viewStart();
     }
     main.innerHTML = html;
     if (previous !== state.screen) main.firstElementChild.classList.add('enter');
 
-    if (state.screen === 'task') updateTimerDisplay();
+    if (state.screen === 'task') {
+      updateTimerDisplay();
+      if (previous !== 'task') new Image().src = episodeImage(state.currentWagon);
+    }
+    if (state.screen === 'episode') {
+      const line = $('.episode-progress');
+      effects.onFrame(age => {
+        line.style.transform = 'scaleX(' + Math.min(age / 5, 1) + ')';
+        if (age >= 5) finishEpisode();
+      });
+    }
 
     save();
   }
@@ -763,7 +789,31 @@
       '</div>';
   }
 
-  /* ---------- экран 6: финал ---------- */
+  /* ---------- сюжетные вставки и финал ---------- */
+
+  function episodeImage(number) {
+    return 'img/episode-' + Math.ceil(number / 2) + '.webp';
+  }
+
+  function viewEpisode(number) {
+    const [headline, caption] = episodes[number - 1];
+    const keys = episodes.map((_, i) =>
+      '<svg class="' + (i < number ? 'found' : '') + (i === number - 1 ? ' newest' : '') +
+      '" viewBox="0 0 40 40"><circle cx="12" cy="12" r="8"/>' +
+      '<path d="M18 18L35 35M26 26l5-5M31 31l5-5"/></svg>').join('');
+    return `<section class="view episode" aria-live="polite">
+      <div class="keyring" role="img" aria-label="Ключей собрано ${number} из ${episodes.length}">${keys}</div>
+      <h2>${headline}</h2><p>${caption}</p>
+      <button class="btn btn--ghost" data-action="skip-episode">Пропустить</button>
+      <div class="episode-progress"></div>
+    </section>`;
+  }
+
+  function finishEpisode() {
+    if (state.screen !== 'episode') return;
+    effects.onFrame(null);
+    go(state.currentWagon > TASKS.length ? 'final' : 'map');
+  }
 
   function viewFinal() {
     const shown = GIFTS.slice(0, state.giftsOpened);
@@ -771,7 +821,7 @@
 
     const list = shown.length
       ? shown.map(g => '<div class="gift">' + g + '</div>').join('')
-      : '<p class="muted">Подарки ещё не начались</p>';
+      : '<p class="muted">Пора делить добычу!</p>';
 
     return '' +
       '<section class="view view--final">' +
@@ -892,6 +942,7 @@
     }
     if (action === 'gallop') return gallop();
     if (action === 'skip-race' && race) return enterCheckin();
+    if (action === 'skip-episode') return finishEpisode();
     // Игры привязаны к текущему вагону.
     const cur = currentGame();
 
@@ -951,8 +1002,7 @@
       case 'wagon-done':
         state.currentWagon += 1;
         ui.hintOpen = false;
-        if (state.currentWagon > TASKS.length) go('final');
-        else go('map');
+        go('episode');
         break;
 
       case 'to-final':
@@ -1084,6 +1134,7 @@
       draw: '[data-action="to-map"]',
       map: '[data-action="to-story"]',
       story: '[data-action="to-task"]',
+      episode: '[data-action="skip-episode"]',
       task: null,           // на экране задания пробел не листает вагон
       final: '[data-action="next-gift"]'
     }[state.screen];
@@ -1098,6 +1149,7 @@
     if (e.ctrlKey || e.altKey || e.metaKey) return;
 
     if (e.key === 'Escape') {
+      if (state.screen === 'episode') return finishEpisode();
       if (race) {
         finishRace();
         renderBg();

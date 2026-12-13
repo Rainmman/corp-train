@@ -15,7 +15,7 @@ function ease(t) {
   return t*t*(3-2*t);
 }
 
-// Lamps and windows in the eight wagon paintings, then the open chest.
+// Lamps and windows in the eight wagon paintings, then the open safe.
 const lights = [
       [[756,162]],
       [[180,177],[341,187],[610,186],[735,203]],
@@ -25,7 +25,7 @@ const lights = [
       [[649,185]],
       [[391,191],[605,191]],
       [[75,180],[264,193],[450,193],[732,193],[888,180]],
-      [[415,329],[473,235],[526,314]]
+      [[415,329],[468,89],[392,35]]
     ];
 
 // Coordinates are in a 960 × 540 reference frame, independent of display DPI.
@@ -92,9 +92,39 @@ function draw(ctx, tile, x, y, w, h, alpha) {
   ctx.drawImage(tile, x-w/2, y-h/2, w, h);
 }
 
+// Эпизоды идут на тех же часах, что погоня, снег и пауза.
+function episodeWeather(ctx, t) {
+  if ([2,6,7].includes(wagon)) snowfall(ctx,t);
+  const power = .7 + .12*Math.sin(6*t) + .08*Math.sin(13*t);
+  ctx.globalCompositeOperation = 'lighter';
+  if (wagon === 1 || wagon === 4 || wagon === 5) {
+    const [x,y] = wagon === 1 ? [224,76] : wagon === 4 ? [135,136] : [100,105];
+    draw(ctx,gold,x,y,192,184,power*.62);
+    draw(ctx,white,x,y,26,54,power*.8);
+  } else if (wagon === 6) {
+    draw(ctx,white,255,203,210,210,.48*ease((t-1)/.4));
+  } else if (wagon === 7) {
+    draw(ctx,gold,810,302,215,170,power);
+    draw(ctx,white,810,302,328,8,power*.62);
+  } else if (wagon === 3 || wagon === 8) {
+    const vault = wagon === 8;
+    for (let i=0; i<(light ? 23 : 65); i++) {
+      const [u,v,z] = motes[i];
+      const p = (u + t*(.23 + z*.32))%1;
+      const x = vault ? 480+(v-.5)*(240+p*450) : 229+p*(172+v*285);
+      const y = (vault ? 350 : 191) - p*(140+z*215);
+      draw(ctx,gold,x,y,6+z*13,5+z*9,Math.sin(p*Math.PI));
+      draw(ctx,white,x,y,5,5,Math.sin(p*Math.PI));
+    }
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = 1;
+}
+
 function atmosphere(t) {
   const ctx = weather;
   ctx.clearRect(0,0,960,540);
+  if (scene === 'episode') return episodeWeather(ctx,t);
   if (winter || scene === 'pass') return snowfall(ctx,t);
   if (scene === 'saloon') return;
   if (scene === 1) {
@@ -174,6 +204,7 @@ function show(id, src, withSteam = false, festiveCover = null, number = 1) {
   age = 0;
   camera.classList.toggle('station', id === 0 && !winter);
   camera.classList.toggle('arrival', id === 1);
+  camera.classList.toggle('second-frame', id === 'episode' && number % 2 === 0);
   get('land').src = src;
   if (!winter && typeof id === 'number') get('front').src = src;
   transition = withSteam && !paused ? .85 : null;
