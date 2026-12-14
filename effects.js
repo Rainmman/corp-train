@@ -238,10 +238,11 @@ function tick(now) {
   paint();
   if (update) update(age, dt, paused);
 }
+let held = false;
 function playback() {
   cancelAnimationFrame(frame);
   last = next = 0;
-  if (!paused && !document.hidden) frame = requestAnimationFrame(tick);
+  if (!held && !paused && !document.hidden) frame = requestAnimationFrame(tick);
 }
 quality.onclick = () => {
   light = !light;
@@ -269,5 +270,5 @@ pause.onclick = () => {
 resize();
 document.addEventListener('visibilitychange', playback);
 playback();
-return {show, ease, curtain, onFrame(fn) { update = fn; }};
+return {show, ease, curtain, onFrame(fn) { update = fn; }, hold(value) { held = value; playback(); }};
 })();

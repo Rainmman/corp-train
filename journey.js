@@ -49,7 +49,8 @@ const journey = (() => {
         `<div class="deck" aria-hidden="true">${deck}</div>
          <p>Игроков за столом — ${count}. У каждой банды свой вагон.</p>`}
       <div class="row">
-        <button class="btn ${teams ? '' : 'btn--primary'}" data-action="draw-teams">${teams ? 'Пересдать карты' : 'Раздать карты'}</button>
+        ${count ? `<button class="btn ${teams ? '' : 'btn--primary'}" data-action="draw-teams">${teams ? 'Пересдать карты' : 'Раздать карты'}</button>` :
+          '<button class="btn btn--primary" data-action="back">Отметить участников</button>'}
         <button class="btn btn--primary" data-action="to-map" ${teams ? '' : 'disabled hidden'}>К поезду</button>
       </div>
     </section>`;

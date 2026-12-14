@@ -221,10 +221,12 @@
   // Несохраняемое состояние интерфейса.
   const ui = { hintOpen: false };
   let pendingConfirm = null;
+  let liveGame = null;
 
   /* ------------------------- ХРАНЕНИЕ ------------------------- */
 
   function save() {
+    if (liveGame) return;
     try {
       localStorage.setItem(KEY, JSON.stringify(Object.assign({ v: VERSION }, state)));
     } catch (e) { /* приватный режим — играем без сохранения */ }
@@ -460,8 +462,8 @@
     $('#backBtn').classList.toggle('hidden', !backable);
   }
 
-  function render() {
-    const previous = document.body.dataset.screen;
+  function render(jump = false) {
+    const previous = jump ? null : document.body.dataset.screen;
     document.body.dataset.screen = state.screen;
     if (previous !== state.screen) {
       renderBg(previous);
@@ -526,7 +528,6 @@
   // The chase never changes the saved party or wagon progress.
   let race = null;
   function finishRace() {
-    clearTimeout(race.arrival);
     race = null;
     effects.onFrame(null);
     document.body.classList.remove('racing');
@@ -543,8 +544,11 @@
     panel.querySelector('span').textContent = ['300 м', '12 м', '2 м', 'Поезд догнали'][n];
     if (n === chaseViews.length) {
       panel.classList.add('caught');
-      effects.onFrame(null);
-      race.arrival = setTimeout(enterCheckin, 950);
+      race.arrival = .95;
+      effects.onFrame((age, dt) => {
+        race.arrival -= dt;
+        if (race.arrival <= 0) enterCheckin();
+      });
       return;
     }
     if (n > 0) effects.show(0, chaseImage(chaseViews[n]), false, chaseViews[n]);
@@ -565,7 +569,7 @@
     if (race.paused !== paused) {
       race.paused = paused;
       race.button.disabled = paused;
-      race.instructions.textContent = paused ? 'Пауза. Нажмите ▶, чтобы продолжить.' :
+      race.instructions.textContent = paused ? 'Пауза. В меню ведущего нажмите «Продолжить».' :
         'Нажмите пробел или кнопку, когда метка окажется в золотой зоне';
     }
   }
@@ -852,7 +856,7 @@
   }
 
   function timerTick() {
-    if (!state.timer.endsAt) return;
+    if (host.open || !state.timer.endsAt) return;
     const ms = state.timer.endsAt - Date.now();
     if (ms <= 0) {
       state.timer.endsAt = null;
@@ -875,6 +879,119 @@
 
   /* ------------------------- ДЕЙСТВИЯ ------------------------- */
 
+  const host = $('#host');
+  const hostBtn = $('#hostBtn');
+  const confirmReset = $('#hostConfirm');
+  let openedAt;
+  const stages = {map:'Карта', story:'Вступление', task:'Задание', episode:'Вставка'};
+  $('#hostWagons').innerHTML = TASKS.map(({wagon,chapter}) =>
+    `<div class="host-wagon" role="group" aria-label="Вагон ${wagon}">
+      <strong><b>${wagon}</b>${chapter}</strong>
+      ${Object.entries(stages).map(([stage,label]) =>
+        `<button data-stage="${stage}" data-wagon="${wagon}">${label}</button>`).join('')}
+    </div>`).join('');
+
+  function openHost() {
+    if (host.open || pendingConfirm || !$('#card').classList.contains('hidden')) return;
+    openedAt = Date.now();
+    showCrew(false);
+    const stage = race ? 'race' : state.screen;
+    const wagon = state.currentWagon - (stage === 'episode' ? 1 : 0);
+    for (const button of host.querySelectorAll('[data-stage]')) {
+      const active = button.dataset.stage === stage &&
+        (!button.dataset.wagon || Number(button.dataset.wagon) === wagon);
+      if (active) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
+    }
+    for (const cmd of ['resume','play']) host.querySelector('[data-command="'+cmd+'"]').hidden = !liveGame;
+    $('#hostNote').textContent = liveGame
+      ? 'Просмотр. Вернитесь к игре или сохраните выбранный этап и продолжайте отсюда.'
+      : 'Выберите этап для просмотра. Прогресс игры сохранится.';
+    confirmReset.hidden = true;
+    host.showModal();
+    effects.hold(true);
+  }
+
+  function closeHost() {
+    if (state.timer.endsAt) state.timer.endsAt += Date.now() - openedAt;
+    host.close();
+    effects.hold(false);
+    save();
+  }
+
+  function leaveScene() {
+    if (race) finishRace();
+    effects.onFrame(null);
+    ui.hintOpen = false;
+  }
+
+  function jumpTo(stage, number) {
+    if (!liveGame) {
+      liveGame = { state, hint:ui.hintOpen, raceStage:race?.stage, at:Date.now() };
+      state = structuredClone(state);
+    }
+    leaveScene();
+    state.timer = initialState().timer;
+    state.currentWagon = number || Math.min(state.currentWagon, TASKS.length);
+    if (stage === 'episode') state.currentWagon++;
+    state.screen = stage === 'race' ? 'start' : stage;
+    if (stage === 'draw' && !state.arrived.length) state.teams = null;
+    render(true);
+    if (stage === 'race') handleAction('start');
+  }
+
+  function endPreview(resume) {
+    const saved = liveGame;
+    liveGame = null;
+    if (resume) {
+      leaveScene();
+      state = saved.state;
+      if (state.timer.endsAt) state.timer.endsAt += Date.now() - saved.at;
+      ui.hintOpen = saved.hint;
+      render(true);
+      if (saved.raceStage != null) {
+        handleAction('start');
+        race.stage = saved.raceStage;
+        raceStage();
+      }
+    } else save();
+  }
+
+  hostBtn.onclick = openHost;
+  host.oncancel = e => {
+    e.preventDefault();
+    if (!confirmReset.hidden) confirmReset.hidden = true;
+    else closeHost();
+  };
+  host.onclick = e => {
+    const button = e.target.closest('button');
+    if (!button) return;
+    const {command,stage,wagon} = button.dataset;
+    if (!command && !stage) return;
+    if (command === 'cancel') { confirmReset.hidden = true; return; }
+    if (command === 'reset' || command === 'history') {
+      confirmReset.dataset.kind = command;
+      confirmReset.querySelector('p').textContent = command === 'history'
+        ? 'Сбросить задания, ключи, таймер и подарки в основной игре? Участники и банды сохранятся.'
+        : 'Стереть весь прогресс основной игры, включая отметки участников и составы банд?';
+      confirmReset.hidden = false;
+      confirmReset.querySelector('button').focus();
+      return;
+    }
+    closeHost();
+    if (stage) jumpTo(stage, Number(wagon));
+    if (command === 'resume' || command === 'play') endPreview(command === 'resume');
+    if (command === 'confirm') {
+      const {arrived,teams} = liveGame?.state || state;
+      liveGame = null;
+      leaveScene();
+      state = initialState();
+      if (confirmReset.dataset.kind === 'history') Object.assign(state, {arrived,teams});
+      render(true);
+    }
+    hostBtn.textContent = liveGame ? 'Просмотр · Ведущий' : 'Ведущий';
+  };
+
   function go(screen) {
     state.screen = screen;
     render();
@@ -883,7 +1000,6 @@
   function hardReset() {
     state = initialState();
     ui.hintOpen = false;
-    try { localStorage.removeItem(KEY); } catch (e) { }
     render();
   }
 
@@ -1020,7 +1136,8 @@
         break;
 
       case 'reset':
-        openConfirm('Начать сначала? Пришедшие, банды и весь прогресс будут стёрты.', 'reset');
+        openConfirm(liveGame ? 'Начать просмотр сначала? Основная игра сохранится.' :
+          'Начать сначала? Пришедшие, банды и весь прогресс будут стёрты.', 'reset');
         break;
 
       case 'modal-ok':
@@ -1147,6 +1264,8 @@
     const t = e.target;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
     if (e.ctrlKey || e.altKey || e.metaKey) return;
+    if (host.open) return;
+    if (e.code === 'KeyV' && !e.repeat) { openHost(); return; }
 
     if (e.key === 'Escape') {
       if (state.screen === 'episode') return finishEpisode();

@@ -562,11 +562,48 @@ body[data-screen="story"] .veil{
   72%{transform:rotate(8deg)}
   to{transform:rotate(4deg)}
 }
-.effects{margin-left:auto;display:flex;gap:.5em;font:clamp(14px,1vw,21px) Arial,sans-serif}
-.effects button{background:#190e09bf;color:#fff1cf;border:1px solid #ffdf9f66;border-radius:2em;height:2.65em;padding:0 1em;cursor:pointer;font:inherit}
-.effects button:hover{background:#29170d;border-color:var(--glow)}
-#pause{width:2.65em;padding:.75em}
-#pause svg{width:100%;height:100%;fill:currentColor;stroke:currentColor;stroke-width:3}
+#hostBtn{
+  margin-left:auto;background:#190e09bf;color:#ffe6ab;border:1px solid #c69251;
+  border-radius:2em;height:2.65em;padding:0 1em;cursor:pointer;font:600 clamp(14px,1vw,21px) Arial,sans-serif
+}
+#hostBtn:hover{background:#29170d;border-color:var(--glow)}
+#pause{display:flex;align-items:center;justify-content:center;gap:.45em;min-width:9em}
+#pause svg{width:.9em;height:.9em;fill:currentColor;stroke:currentColor;stroke-width:3}
+#pause::after{content:attr(aria-label)}
+.still #host #pause{background:#f5c56b;color:#231408}
+.winter #hostBtn{position:fixed;top:2vh;left:3vw}
+#host{
+  width:min(94vw,62em);max-height:95vh;padding:1.3em 1.65em;overflow:auto;
+  color:#ffeacb;background:linear-gradient(125deg,#372115,#1d120d 70%);
+  border:4px double #cb9c5e;border-radius:.65em;box-shadow:0 1.1em 3em #000a;
+  font:clamp(14px,min(1.45vw,2.4vh),26px)/1.25 var(--font-ui)
+}
+#host::backdrop{background:#090403c7}
+#host header,#host footer,#host .host-stages,#hostConfirm{display:flex;align-items:center;gap:.65em;flex-wrap:wrap}
+#host h2{font-size:1.8em;margin-right:auto}
+#host p{margin:.6em 0;color:#e6caab}
+#host button{
+  cursor:pointer;font:inherit;font-weight:600;color:#ffebca;white-space:nowrap;
+  background:#432b1d;border:1px solid #90653c;border-radius:.4em;padding:.42em .72em
+}
+#host button:is(:hover,:focus-visible){background:#69421f;border-color:#ffc86f;outline:1px solid #ffc86f}
+#host button[aria-current],#host button[data-command=play]{background:#f5c56b;color:#231408}
+#host .host-stages button{flex:1}
+#hostWagons{margin:1em 0;border-block:1px solid #ab8049}
+.host-wagon{display:grid;grid-template-columns:minmax(14em,1fr) 5.2em 8.5em 6.9em 6.4em;gap:.55em;align-items:center;padding:.3em 0}
+.host-wagon+.host-wagon{border-top:1px solid #daa16333}
+.host-wagon strong{font:bold 1.06em Georgia,serif;display:flex;align-items:center}
+.host-wagon b{font-size:1.2em;width:2em;text-align:center;color:#efbd65}
+#host [data-command=resume]{margin-left:auto}
+#host :is([data-command=reset],[data-command=confirm]){color:#ffc1a7;border-color:#a95239;background:#512219}
+#host [hidden],#host:has(#hostConfirm:not([hidden])) footer{display:none}
+#hostConfirm p{flex:1;margin:0}
+@media(max-width:700px){
+  #host{padding:1em}
+  .host-wagon{grid-template-columns:repeat(4,1fr);gap:.2em}
+  .host-wagon strong{grid-column:1/-1}
+  #host button{padding:.5em .25em;font-size:.86em}
+}
 body[data-screen="start"] .veil,body[data-screen="final"] .veil{
   background:linear-gradient(transparent 45%,#10060440 58%,#0d0402e0 100%),radial-gradient(ellipse,transparent 50%,#13060370)
 }
@@ -599,9 +636,6 @@ body.winter[data-screen="start"] .veil{
 .winter .view--start{gap:2vh;padding-bottom:2.4vh}
 .winter .view--start .title{font-size:min(3.45vw,6.15vh);max-width:94vw}
 .winter .view--start.enter .title{animation-name:fadeUp}
-@media(min-width:801px) and (min-aspect-ratio:4/3){
-  .winter .effects{position:fixed;right:3vw;bottom:5vh;z-index:1}
-}
 .winter .view--start .title::before{content:"❄";color:#ffdea0;margin-bottom:.12em}
 .view--start .title,.view--final .title{
   font-variant:small-caps;letter-spacing:.04em;line-height:1.1;color:#fff1cf;
@@ -661,7 +695,7 @@ body[data-screen="task"] .veil{
 .timer{right:10vw}
 
 [data-screen=story] #crew{display:block;position:relative;margin-left:auto;z-index:1}
-[data-screen=story] .effects{margin-left:0}
+[data-screen=story] #hostBtn{margin-left:0}
 [data-screen=story] #crewToggle{
   display:block;cursor:pointer;border:1px solid #e3b267;border-radius:2em;
   padding:.48em 1em;color:#ffda91;background:#241408e8;

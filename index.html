@@ -81,15 +81,39 @@
           <ul id="rosterNames"></ul>
         </aside>
       </div>
-      <nav class="effects" aria-label="Эффекты">
-        <button id="quality" title="Качество эффектов">Качество · Высокое</button>
-        <button id="pause" title="Пауза" aria-label="Пауза">
-          <svg viewBox="0 0 16 16"><path d="M5 2v12M11 2v12"/></svg>
-        </button>
-      </nav>
+      <button id="hostBtn" aria-haspopup="dialog" aria-controls="host" title="Меню ведущего (М / V)">Ведущий</button>
     </header>
     <main class="screen" id="screen"></main>
   </div>
+
+  <dialog id="host" aria-labelledby="hostTitle">
+    <header><h2 id="hostTitle">Меню ведущего</h2>
+      <button id="quality" title="Переключить качество эффектов">Качество · Высокое</button>
+      <button id="pause" title="Пауза" aria-label="Пауза">
+        <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M5 2v12M11 2v12"/></svg>
+      </button>
+      <button type="button" data-command="close" autofocus>Закрыть</button>
+    </header>
+    <p id="hostNote">Выберите этап для просмотра. Прогресс игры сохранится.</p>
+    <div class="host-stages">
+      <button data-stage="start">Старт</button>
+      <button data-stage="race">Погоня</button>
+      <button data-stage="checkin">Чек-ин</button>
+      <button data-stage="draw">Жеребьёвка</button>
+      <button data-stage="final">Финал</button>
+    </div>
+    <div id="hostWagons"></div>
+    <footer>
+      <button data-command="history">Сбросить историю</button>
+      <button data-command="reset">Полный сброс</button>
+      <button data-command="resume" hidden>Вернуться к игре</button>
+      <button data-command="play" hidden>Продолжить отсюда</button>
+    </footer>
+    <div id="hostConfirm" hidden>
+      <p></p><button data-command="cancel">Отмена</button>
+      <button data-command="confirm">Сбросить</button>
+    </div>
+  </dialog>
 
   <div class="card hidden" id="card">
     <div class="card__box" data-action="noop">
