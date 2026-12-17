@@ -395,33 +395,6 @@ h1,h2,h3{margin:0;font-family:var(--font-title);font-weight:700;line-height:1.1}
 }
 .timer--warn{color:var(--fail);border-color:var(--fail)}
 
-/* ---------- финал ---------- */
-
-.view--final{align-items:center;text-align:center}
-.gifts{
-  display:flex;flex-direction:column;gap:1.1vh;
-  overflow-y:auto;
-  width:100%;
-  align-items:center;
-  min-height:0;
-  flex:1;
-}
-.gift{
-  border:2px solid var(--gold);
-  border-radius:14px;
-  background:rgba(42,33,24,.92);
-  padding:.45em 1.6em;
-  min-width:min(52vw,900px);
-  font-size:clamp(24px,1.7vw,34px);
-}
-.gift.unwrapped{animation:giftIn .48s ease-out}
-@keyframes giftIn{
-  from{opacity:0;transform:translateY(32px) rotate(-3deg) scale(.84)}
-  65%{box-shadow:0 0 28px #ffc15d99;transform:scale(1.03)}
-  to{opacity:1;transform:none}
-}
-.final__bar{display:flex;gap:1.4vw;flex-wrap:wrap;justify-content:center}
-
 /* ---------- модалка ---------- */
 
 .modal{
@@ -472,14 +445,29 @@ h1,h2,h3{margin:0;font-family:var(--font-title);font-weight:700;line-height:1.1}
   line-height:1.05;
   margin:.12em 0 .1em;
 }
+.card__box:has(.card__portrait:not(.hidden)){
+  animation:none;
+  width:auto;
+  max-height:none;
+  overflow:visible;
+  padding:0;
+  border:0;
+  background:none;
+  box-shadow:none;
+}
+.card__box:has(.card__portrait:not(.hidden)) > :not(.card__portrait,.card__row){
+  display:none;
+}
 .card__portrait{
   display:block;
   width:auto;
-  max-width:100%;
-  height:30vh;
-  margin:1.4vh auto 0;
+  max-width:94vw;
+  max-height:calc(96dvh - 4.5rem);
+  margin:auto;
   object-fit:contain;
 }
+.card__portrait:not(.hidden) ~ .card__row{margin-top:1.2vh}
+.card__portrait:not(.hidden) ~ .card__row .btn{font-size:1.125rem;padding:.4em 1em}
 .card__fact{
   margin:1.1em auto 0;
   max-width:56ch;
@@ -604,7 +592,7 @@ body[data-screen="story"] .veil{
   .host-wagon strong{grid-column:1/-1}
   #host button{padding:.5em .25em;font-size:.86em}
 }
-body[data-screen="start"] .veil,body[data-screen="final"] .veil{
+body[data-screen="start"] .veil{
   background:linear-gradient(transparent 45%,#10060440 58%,#0d0402e0 100%),radial-gradient(ellipse,transparent 50%,#13060370)
 }
 .view--start{justify-content:flex-end;padding-bottom:4vh}
@@ -637,7 +625,7 @@ body.winter[data-screen="start"] .veil{
 .winter .view--start .title{font-size:min(3.45vw,6.15vh);max-width:94vw}
 .winter .view--start.enter .title{animation-name:fadeUp}
 .winter .view--start .title::before{content:"❄";color:#ffdea0;margin-bottom:.12em}
-.view--start .title,.view--final .title{
+.view--start .title{
   font-variant:small-caps;letter-spacing:.04em;line-height:1.1;color:#fff1cf;
   text-shadow:0 .035em #b8793e,0 .08em #4a2011,0 .1em .25em #100300,0 0 .5em #170701;
 }
@@ -650,7 +638,7 @@ body.winter[data-screen="start"] .veil{
   padding:.85em 2.5em;border-radius:.25em;background:linear-gradient(#ffdb8c,#e7a349);
   box-shadow:inset 0 0 0 .14em #f5c06d,inset 0 0 0 .21em #935a26,0 .2em #8d4922}
 .view--start .btn::after{content:"  ➜"}
-.view--start.enter .title,.view--final.enter .title{animation:titles 1.15s ease-out both}
+.view--start.enter .title{animation:titles 1.15s ease-out both}
 .view--start.enter .btn{animation:fadeUp .65s .45s backwards}
 @keyframes titles{from{opacity:0;letter-spacing:.095em;transform:translateY(.3em)}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}}
@@ -662,12 +650,7 @@ body.winter[data-screen="start"] .veil{
 body[data-screen="task"] .veil{
   background:linear-gradient(180deg,#100905df 0%,#100905ce 35%,#10090560 65%,#100905db 100%)
 }
-.view--final .title{font-size:min(5vw,9vh)}
-.view--final .gifts{padding:1em;align-items:flex-end}
-.view--final .gift,.view--final .muted{
-  min-width:0;width:39vw;background:#211308e8;border:1px solid #e3ac64;
-  border-radius:.38em;padding:.6em 1em;color:#fff1cf
-}
+body[data-screen="final"] .veil{display:none}
 .still *,.still *::before,.still *::after{animation:none!important;transition:none!important}
 .still .doors{display:none}
 

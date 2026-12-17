@@ -38,12 +38,6 @@
   const PERSON = {};
   PEOPLE_LIST.forEach(function (p) { PERSON[p.name] = p; });
 
-  // Подарки в финале. Выдаются по одному клику.
-  const GIFTS = [
-    'Кофейный набор', 'Плед и книга', 'Настольная игра', 'Термокружка',
-    'Коробка конфет', 'Беспроводные наушники', 'Подарочная карта', 'Новогодний бокс'
-  ];
-
   /* ------------------------- СЛУЖЕБНОЕ ------------------------- */
 
   const VERSION = 1;
@@ -75,7 +69,6 @@
       teams: null,
       currentWagon: 1,
       games: {},
-      giftsOpened: 0,
       timer: { endsAt: null, remaining: 0 }
     };
   }
@@ -101,22 +94,20 @@
     const screens = ['start', 'checkin', 'draw', 'map', 'story', 'task', 'final'];
     if (screens.indexOf(data.screen) !== -1) s.screen = data.screen;
 
-    if (Array.isArray(data.arrived)) {
-      s.arrived = data.arrived.filter(n => PEOPLE.indexOf(n) !== -1);
+    function restoreNames(names) {
+      if (!Array.isArray(names)) return [];
+      const updated = names.map(name => name === 'Марина Синдрякова' ? 'Марина Карелина' : name);
+      return [...new Set(updated.filter(name => PEOPLE.includes(name)))];
     }
+    s.arrived = restoreNames(data.arrived);
     if (Array.isArray(data.teams) && data.teams.length === 8) {
-      s.teams = data.teams.map(t =>
-        Array.isArray(t) ? t.filter(n => PEOPLE.indexOf(n) !== -1) : []
-      );
+      s.teams = data.teams.map(restoreNames);
     }
     if (Number.isInteger(data.currentWagon) && data.currentWagon >= 1 && data.currentWagon <= 9) {
       s.currentWagon = data.currentWagon;
     }
     if (data.games && typeof data.games === 'object' && !Array.isArray(data.games)) {
       s.games = data.games;
-    }
-    if (Number.isInteger(data.giftsOpened)) {
-      s.giftsOpened = Math.max(0, Math.min(data.giftsOpened, GIFTS.length));
     }
     if (data.timer && typeof data.timer.endsAt === 'number') {
       const ms = data.timer.endsAt - Date.now();
@@ -299,11 +290,11 @@
       case 'story': html = viewStory(); break;
       case 'task': html = viewTask(); break;
       case 'episode': html = viewEpisode(state.currentWagon - 1); break;
-      case 'final': html = viewFinal(); break;
+      case 'final': break; // Остаётся только фон.
       default: html = viewStart();
     }
     main.innerHTML = html;
-    if (previous !== state.screen) main.firstElementChild.classList.add('enter');
+    if (previous !== state.screen) main.firstElementChild?.classList.add('enter');
 
     if (state.screen === 'task') {
       updateTimerDisplay();
@@ -607,26 +598,6 @@
     go(state.currentWagon > TASKS.length ? 'final' : 'map');
   }
 
-  function viewFinal() {
-    const shown = GIFTS.slice(0, state.giftsOpened);
-    const all = state.giftsOpened >= GIFTS.length;
-
-    const list = shown.length
-      ? shown.map(g => '<div class="gift">' + g + '</div>').join('')
-      : '<p class="muted">Пора делить добычу!</p>';
-
-    return '' +
-      '<section class="view view--final">' +
-        '<h2 class="title">Поезд ограблен</h2>' +
-        '<div class="gifts">' + list + '</div>' +
-        '<div class="final__bar">' +
-          '<button class="btn btn--primary" data-action="next-gift"' +
-            (all ? ' disabled' : '') + '>' + (all ? 'Подарки розданы' : 'Следующий подарок') + '</button>' +
-          '<button class="btn btn--danger" data-action="reset">Сначала</button>' +
-        '</div>' +
-      '</section>';
-  }
-
   /* ------------------------- ТАЙМЕР ------------------------- */
 
   function timerStart(seconds) {
@@ -758,7 +729,7 @@
     if (command === 'reset' || command === 'history') {
       confirmReset.dataset.kind = command;
       confirmReset.querySelector('p').textContent = command === 'history'
-        ? 'Сбросить задания, ключи, таймер и подарки в основной игре? Участники и банды сохранятся.'
+        ? 'Сбросить задания, ключи и таймер в основной игре? Участники и банды сохранятся.'
         : 'Стереть весь прогресс основной игры, включая отметки участников и составы банд?';
       confirmReset.hidden = false;
       confirmReset.querySelector('button').focus();
@@ -795,7 +766,7 @@
     const portrait = $('#cardPortrait');
     const photo = (window.PEOPLE_PHOTOS || {})[p.name];
     portrait.classList.toggle('hidden', !photo);
-    portrait.alt = photo ? 'Портрет: ' + p.name + ', стилизация WANTED' : '';
+    portrait.alt = photo ? 'Листовка «Разыскивается» — ' + p.name : '';
     portrait.onerror = function () { portrait.classList.add('hidden'); };
     if (photo) portrait.src = photo;
     else portrait.removeAttribute('src');
@@ -908,16 +879,6 @@
         openConfirm('Показать итоги и уйти в финал? Вернуться к вагонам будет нельзя.', 'final');
         break;
 
-      case 'next-gift':
-        if (state.giftsOpened < GIFTS.length) {
-          state.giftsOpened += 1;
-          render();
-          const gift = $('.gifts').lastElementChild;
-          gift.classList.add('unwrapped');
-          gift.scrollIntoView({block:'nearest'});
-        }
-        break;
-
       case 'reset':
         openConfirm(liveGame ? 'Начать просмотр сначала? Основная игра сохранится.' :
           'Начать сначала? Пришедшие, банды и весь прогресс будут стёрты.', 'reset');
@@ -1010,7 +971,7 @@
       story: '[data-action="to-task"]',
       episode: '[data-action="skip-episode"]',
       task: null,           // на экране задания пробел не листает вагон
-      final: '[data-action="next-gift"]'
+      final: null
     }[state.screen];
     if (!sel) return;
     const btn = $(sel);
