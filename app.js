@@ -273,9 +273,48 @@
     if (openDoors) enterWagon();
   }
 
+  const crew = $('#crew');
+  const crewToggle = $('#crewToggle');
+  const roster = $('#roster');
+  function showCrew(open) {
+    roster.hidden = !open;
+    crewToggle.setAttribute('aria-expanded', String(open));
+  }
+  crew.addEventListener('pointerenter', e => {
+    if (e.pointerType === 'mouse') showCrew(true);
+  });
+  crew.addEventListener('pointerleave', e => {
+    if (e.pointerType === 'mouse' && !roster.matches(':has(:focus-visible)')) showCrew(false);
+  });
+  crewToggle.onclick = e => showCrew(e.pointerType === 'mouse' || roster.hidden);
+  crew.addEventListener('focusout', e => {
+    if (!crew.contains(e.relatedTarget)) showCrew(false);
+  });
+  document.addEventListener('pointerdown', e => {
+    if (!roster.hidden && !crew.contains(e.target)) showCrew(false);
+  });
+
   function renderTopbar() {
     const backable = ['checkin', 'draw', 'map', 'story', 'team', 'task'].indexOf(state.screen) !== -1;
     $('#backBtn').classList.toggle('hidden', !backable || !!ride);
+    crew.hidden = state.screen !== 'task';
+    showCrew(false);
+    if (crew.hidden) return;
+    const n = currentWagon();
+    crewToggle.textContent = 'Банда ' + n;
+    $('#rosterTitle').textContent = journey.gangName(n);
+    const list = $('#rosterNames');
+    list.replaceChildren();
+    for (const name of teamNames()) {
+      const button = document.createElement('button');
+      button.dataset.action = 'person-card';
+      button.dataset.name = button.textContent = name;
+      list.appendChild(document.createElement('li')).append(button);
+    }
+    if (!list.children.length) {
+      list.appendChild(document.createElement('li')).textContent =
+        state.teams ? 'В этой банде нет игроков' : 'Жеребьёвка ещё не проведена';
+    }
   }
 
   function render(jump = false) {
@@ -290,7 +329,7 @@
       renderBg(previous);
       document.body.dataset.frame = state.frame;
     }
-    renderTopbar();
+    if (changed) renderTopbar();
 
     const main = $('#screen');
     let html = '';
@@ -706,6 +745,7 @@
 
   function openHost() {
     if (host.open || pendingConfirm || !$('#card').classList.contains('hidden')) return;
+    showCrew(false);
     if (ride) arrive(false);
     openedAt = Date.now();
     finishOpening();
@@ -817,7 +857,7 @@
   let cardPosition = -1;
   let cardOpener;
   function cardNames() {
-    if (state.screen === 'team') return teamNames();
+    if (state.screen === 'team' || state.screen === 'task') return teamNames();
     return state.screen === 'story' ? currentFrame().organizers || [] : [];
   }
 
@@ -846,7 +886,8 @@
     next.disabled = cardPosition >= names.length - 1;
     counter.textContent = (cardPosition + 1) + ' из ' + names.length;
     if ($('#card').classList.contains('hidden')) {
-      cardOpener = document.activeElement;
+      cardOpener = crew.contains(document.activeElement) ? crewToggle : document.activeElement;
+      showCrew(false);
       $('#app').inert = true;
       $('#card').classList.remove('hidden');
     }
@@ -1101,6 +1142,11 @@
         closeCard();
         return;
       }
+      if (!roster.hidden) {
+        if (crew.contains(t)) crewToggle.focus();
+        showCrew(false);
+        return;
+      }
       if (!$('#modal').classList.contains('hidden')) {
         e.preventDefault();
         closeConfirm();
@@ -1126,7 +1172,7 @@
       return;
     }
     if (e.key === ' ' && t.matches('button:focus-visible') &&
-        (state.screen === 'team' || t.closest('.organizers'))) return;
+        (state.screen === 'team' || crew.contains(t) || t.closest('.organizers'))) return;
     if (e.key === ' ' || e.code === 'Space') {
       e.preventDefault();
       if (!e.repeat) pressMain();

@@ -121,5 +121,5 @@ const journey = (() => {
     </section>`;
   }
 
-  return { table, route, lineup };
+  return { table, route, lineup, gangName: n => gangs[n-1][0] };
 })();

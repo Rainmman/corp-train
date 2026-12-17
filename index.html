@@ -77,6 +77,13 @@
     <header class="topbar" id="topbar">
       <button class="btn btn--ghost btn--back" id="backBtn" data-action="back">← Назад</button>
       <button id="hostBtn" aria-haspopup="dialog" aria-controls="host" title="Меню ведущего (М / V)">Ведущий</button>
+      <div id="crew" hidden>
+        <button id="crewToggle" aria-controls="roster" aria-expanded="false"></button>
+        <aside id="roster" aria-labelledby="rosterTitle" hidden>
+          <h2 id="rosterTitle"></h2>
+          <ul id="rosterNames"></ul>
+        </aside>
+      </div>
     </header>
     <main class="screen" id="screen"></main>
   </div>
