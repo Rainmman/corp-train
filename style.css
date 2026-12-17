@@ -749,7 +749,12 @@ body[data-screen="task"] .veil{
 .task__bar{align-items:center;font-size:1.4vw;color:var(--glow)}
 .task__bar .btn--primary{margin-left:auto}
 [data-kind=meme] .task__text{align-self:center;text-align:center}
-.meme{width:100%;flex:1;min-height:0;object-fit:contain}
+.meme,.logic-picture{width:100%;flex:1;min-height:0;object-fit:contain}
+.logic-question{
+  text-align:center;color:#ffe4a4;font-size:min(2.15vw,3.85vh);line-height:1.25;
+  text-shadow:0 2px 6px #100401,0 0 .5em #100401
+}
+[data-kind=logic] [data-action=reveal]{margin-left:auto;color:var(--glow);border-color:var(--gold)}
 .options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));flex:1;gap:1vw}
 .option{border:2px solid var(--frame);border-radius:14px;background:linear-gradient(#392919,#1e130c);color:var(--text);font:600 1.85vw var(--font-ui);cursor:pointer}
 .option b{color:var(--glow)}

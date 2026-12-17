@@ -204,6 +204,11 @@ async function dealWith(browser, n) {
   await click(page, 'to-task');
   eq('первая заставка', await text(page, '.view--title h2'), 'Где логика?');
   await page.keyboard.press('Space');
+  await click(page, 'reveal');
+  eq('ответ на первую картинку', await text(page, '.logic-question'), 'Агент');
+  await click(page, 'next-round');
+  eq('следующая картинка без ответа', await text(page, '[data-action="reveal"]'), 'Показать ответ');
+  await click(page, 'wagon-done');
   await frame('tidy');
   await click(page, 'next-frame');
   eq('поезд переходит ко второму вагону', await text(page, '.wagon--current .wagon__num'), '2');

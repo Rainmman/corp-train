@@ -321,7 +321,7 @@
     const previous = jump ? null : document.body.dataset.screen;
     document.body.dataset.screen = state.screen;
     const taskType = state.screen === 'task' && taskForWagon(currentWagon()).type;
-    document.body.classList.toggle('splash', taskType === 'title');
+    document.body.classList.toggle('splash', taskType === 'logic' && !state.games[currentWagon()]?.started);
     document.body.classList.toggle('live', taskType === 'live');
     const changed = previous !== state.screen || document.body.dataset.frame !== state.frame;
     if (changed) {
@@ -553,12 +553,17 @@
       <section class="view view--story" aria-label="${task.chapter}">
         <button class="btn scene-next" data-action="wagon-done">${task.wagon === 8 ? 'Открыть ларец' : 'В следующий вагон'} &nbsp; →</button>
       </section>`;
-    if (task.type === 'title') return `
+    const { game, round, g } = gameState(task);
+    const logic = task.type === 'logic';
+    if (logic && !game.started) {
+      new Image().src = round.image;
+      return `
       <section class="view view--title">
         <h2>${task.chapter}</h2>
-        <button class="btn scene-next" data-action="wagon-done">${task.wagon === 1 ? 'Показать убранный вагон' : 'В следующий вагон'} &nbsp; →</button>
+        <button class="btn scene-next" data-action="start-logic">Показать задание &nbsp; →</button>
       </section>`;
-    const { game, round, g } = gameState(task);
+    }
+    if (logic && task.rounds[game.index + 1]) new Image().src = task.rounds[game.index + 1].image;
     const n = game.index + 1;
     const total = task.rounds.length;
     const reserve = task.type === 'word' && n > 3;
@@ -568,10 +573,12 @@
       <span>${count}</span>
       <button class="btn btn--small" data-action="next-round" ${n === total ? 'disabled' : ''}>${task.type === 'word' && n === 3 ? 'К запасным' : 'Дальше'} →</button>` : '';
     return `<section class="view view--task" data-kind="${task.type}">
-      <h2 class="task__no">Вагон ${task.wagon}</h2>
-      <p class="task__text">${task.type === "meme" ? round.question || task.text : task.text}</p>
+      ${logic ? `<h2 class="logic-question" aria-live="polite">${g.revealed ? round.answer : task.text}</h2>` :
+        `<h2 class="task__no">Вагон ${task.wagon}</h2>
+         <p class="task__text">${task.type === 'meme' ? round.question || task.text : task.text}</p>`}
       ${renderGame(task.type, round, g, n)}
       <div class="task__bar">${nav}
+        ${logic ? `<button class="btn btn--small" data-action="reveal">${g.revealed ? 'Скрыть ответ' : 'Показать ответ'}</button>` : ''}
         <button class="btn btn--primary" data-action="wagon-done">Пройдено</button>
       </div>
       <div class="timer" id="timer">0</div>
@@ -579,6 +586,7 @@
   }
 
   function renderGame(type, round, g, n) {
+    if (type === 'logic') return `<img class="logic-picture" src="${round.image}" alt="Задание № ${n}">`;
     if (type === 'survey') return surveyBoard(round, g);
     if (type === 'word') return wordBoard(round, g);
     if (type === 'quiz') {
@@ -733,7 +741,7 @@
     const map = task ? stageButton('map', frames[0], 'Карта') : '';
     const buttons = frames.map(frame => stageButton('story', frame, frame.label) +
       (frame.game ? stageButton('team', frame, 'Команда') +
-        stageButton('task', frame, task.type === 'title' ? 'Заставка' : 'Игра') : '')).join('');
+        stageButton('task', frame, 'Игра') : '')).join('');
     return '<div class="host-wagon" role="group" aria-label="' + title + '"><strong>' +
       title + '</strong>' + map + buttons + '</div>';
   }
@@ -1037,6 +1045,11 @@
 
       case 'modal-cancel':
         closeConfirm();
+        break;
+
+      case 'start-logic':
+        cur.game.started = true;
+        render();
         break;
 
       case 'previous-round':

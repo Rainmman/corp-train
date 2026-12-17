@@ -26,8 +26,16 @@ const FRAMES = [
 const TASKS = [
   {
     "wagon": 1,
-    "type": "title",
-    "chapter": "Где логика?"
+    "type": "logic",
+    "chapter": "Где логика?",
+    "text": "Какое слово или выражение зашифровано на картинке?",
+    "rounds": [
+      { "image": "img/logic/1.webp", "answer": "Агент" },
+      { "image": "img/logic/2.webp", "answer": "База знаний" },
+      { "image": "img/logic/3.webp", "answer": "Горящий дедлайн" },
+      { "image": "img/logic/4.webp", "answer": "Длинное тире" },
+      { "image": "img/logic/5.webp", "answer": "Телемост" }
+    ]
   },
   {
     "wagon": 2,
