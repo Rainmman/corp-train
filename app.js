@@ -495,7 +495,7 @@
       <button class="btn btn--small" data-action="next-round" ${n === total ? 'disabled' : ''}>${task.type === 'word' && n === 3 ? 'К запасным' : 'Дальше'} →</button>` : '';
     return `<section class="view view--task" data-kind="${task.type}">
       <h2 class="task__no">Вагон ${task.wagon}</h2>
-      <p class="task__text">${task.text}</p>
+      <p class="task__text">${task.type === "meme" ? round.question || task.text : task.text}</p>
       ${renderGame(task.type, round, g, n)}
       <div class="task__bar">${nav}
         <button class="btn btn--primary" data-action="wagon-done">Пройдено</button>

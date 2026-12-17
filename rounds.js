@@ -289,42 +289,52 @@ const TASKS = [
     "text": "Посмотрите на картинку и назовите мем.",
     "rounds": [
       {
+        "question": "С каким мемом связана эта фотография?",
         "clue": "img/memes/1-clue.jpeg",
         "answer": "img/memes/1-answer.jpeg"
       },
       {
+        "question": "Какое лицо стало самым желанным в 2026 году?",
         "clue": "img/memes/2-clue.jpeg",
         "answer": "img/memes/2-answer.jpeg"
       },
       {
+        "question": "Как зовут этого персонажа?",
         "clue": "img/memes/3-clue.jpeg",
         "answer": "img/memes/3-answer.jpeg"
       },
       {
+        "question": "Какие числа стали символом 2026 года?",
         "clue": "img/memes/4-clue.jpeg",
         "answer": "img/memes/4-answer.jpeg"
       },
       {
+        "question": "Какие строчки есть в песне, под которую качает головой эта кошечка?",
         "clue": "img/memes/5-clue.webp",
         "answer": "img/memes/5-answer.jpeg"
       },
       {
+        "question": "Сначала его попросили продиктовать ID, затем у него спросили «КТО?». Назовите его имя и фамилию.",
         "clue": "img/memes/6-clue.jpeg",
         "answer": "img/memes/6-answer.jpeg"
       },
       {
+        "question": "Туруту турутуруту… Кто стал главным символом спокойствия и хорошего настроения в вирусных роликах под эту песню?",
         "clue": "img/memes/7-clue.webp",
         "answer": "img/memes/7-answer.jpeg"
       },
       {
+        "question": "Таким бывает и загадочный человек, и необычный парфюм, и удивительный опыт. Назовите прилагательное.",
         "clue": "img/memes/8-clue.jpeg",
         "answer": "img/memes/8-answer.jpeg"
       },
       {
+        "question": "Что просит сделать этот мужчина?",
         "clue": "img/memes/9-clue.jpeg",
         "answer": "img/memes/9-answer.jpeg"
       },
       {
+        "question": "Кто такие пухососы?",
         "clue": "img/memes/10-clue.jpeg",
         "answer": "img/memes/10-answer.jpeg"
       }
