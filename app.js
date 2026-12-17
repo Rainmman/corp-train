@@ -50,6 +50,7 @@
   const findFrame = id => FRAMES.find(frame => frame.id === id);
   const firstFrame = n => n && FRAMES.find(frame => frame.wagon === n);
   const frameImage = frame => 'img/story/' + frame.id + '.png';
+  const organizerPoster = name => 'img/posters/' + name + '.webp';
 
   function chaseImage(key) {
     return 'image-variants/start-newyear-' + key + '.png';
@@ -291,6 +292,7 @@
       if (['map', 'story'].includes(state.screen)) {
         const next = state.screen === 'map' ? currentFrame() : FRAMES[FRAMES.indexOf(currentFrame()) + 1];
         if (next) new Image().src = frameImage(next);
+        for (const name of next?.organizers || []) new Image().src = organizerPoster(name);
       }
     }
     if (state.screen === 'task') updateTimerDisplay();
@@ -464,8 +466,12 @@
     const next = FRAMES[FRAMES.indexOf(frame) + 1];
     const label = frame.game ? 'К испытанию' :
       next?.wagon && frame.wagon !== next.wagon ? 'В следующий вагон' : 'Дальше';
-    return '<section class="view view--story" aria-label="' + frame.label + '">' +
-      (frame.id === 'curtain' ? '<h2 class="greeting">С Новым годом,<br><span>дорогая редакция Яндекс 360 💖</span></h2>' : '') +
+    const title = frame.id === 'curtain' ? 'С Новым годом, дорогая редакция Яндекс 360 💖' : frame.label;
+    return '<section class="view view--story" aria-label="' + title + '">' +
+      (frame.organizers ? '<div class="organizers">' + frame.organizers.map(name =>
+        `<button data-action="person-card" data-name="${name}" aria-haspopup="dialog">
+          <img src="${organizerPoster(name)}" alt="${name}">
+        </button>`).join('') + '</div>' : '') +
       (next ? '<button class="btn scene-next" data-action="' + (frame.game ? 'to-team' : 'next-frame') +
         '">' + label + ' &nbsp; →</button>' : '') + '</section>';
   }
@@ -780,12 +786,19 @@
 
   let cardPosition = -1;
   let cardOpener;
+  function cardNames() {
+    if (state.screen === 'team') return teamNames();
+    return state.screen === 'story' ? currentFrame().organizers || [] : [];
+  }
+
   function openCard(name) {
-    const p = PERSON[name];
+    const names = cardNames();
+    const organizer = state.screen === 'story' && names.includes(name);
+    const p = organizer ? {name} : PERSON[name];
     if (!p) return;
     $('#cardName').textContent = p.name;
     const portrait = $('#cardPortrait');
-    const photo = (window.PEOPLE_PHOTOS || {})[p.name];
+    const photo = organizer ? organizerPoster(name) : window.PEOPLE_PHOTOS?.[p.name];
     portrait.classList.toggle('hidden', !photo);
     portrait.alt = photo ? 'Листовка «Разыскивается» — ' + p.name : '';
     portrait.onerror = function () { portrait.classList.add('hidden'); };
@@ -794,7 +807,6 @@
     const fact = $('#cardFact');
     fact.textContent = p.fact || '';
     fact.classList.toggle('hidden', !p.fact);
-    const names = state.screen === 'team' ? teamNames() : [];
     cardPosition = names.indexOf(name);
     const prev = $('[data-action="card-prev"]');
     const next = $('[data-action="card-next"]');
@@ -814,7 +826,7 @@
 
   function flipCard(delta) {
     if (cardPosition < 0) return;
-    const name = teamNames()[cardPosition + delta];
+    const name = cardNames()[cardPosition + delta];
     if (name) openCard(name);
   }
 
@@ -1070,7 +1082,8 @@
       return;
     }
     if (doors.classList.contains('opening')) return;
-    if (state.screen === 'team' && t.matches('button:focus-visible') && e.key === ' ') return;
+    if (e.key === ' ' && t.matches('button:focus-visible') &&
+        (state.screen === 'team' || t.closest('.organizers'))) return;
     if (e.key === ' ' || e.code === 'Space') {
       e.preventDefault();
       if (!e.repeat) pressMain();

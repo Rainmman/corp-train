@@ -18,6 +18,8 @@ const FRAMES = [
   { id: 'station', label: 'Станция' },
   { id: 'farm', label: 'Ферма' },
   { id: 'library', label: 'У камина' },
+  { id: 'credits', label: 'Для вас старались',
+    organizers: ['Алексей Довгань', 'Рома Самсонов', 'Елена Мартемьянова', 'Саша Кравченко'] },
   { id: 'curtain', label: 'Поздравление' },
 ];
 

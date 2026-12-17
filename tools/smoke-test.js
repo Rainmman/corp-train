@@ -305,7 +305,7 @@ async function dealWith(browser, n) {
   await page.keyboard.press('ArrowLeft');
   await frame('chest');
   await page.keyboard.press('ArrowRight');
-  for (const id of ['goat','station','farm','library','curtain']) {
+  for (const id of ['goat','station','farm','library','credits','curtain']) {
     await page.keyboard.press('Space');
     await frame(id);
   }
