@@ -79,6 +79,9 @@
   background:linear-gradient(#0a080edb,#1008124a 26%,transparent 37% 60%,#08080e95 84%,#0d0705 100%)
 }
 [data-screen=map] #land{filter:var(--sky)}
+/* Паровоз справа, снег и шпалы движутся влево. Сохраняем ориентацию табличек и эмблем. */
+[data-screen=map] #weather,.railway,.railway .plate{transform:scaleX(-1)}
+.pennant .sigil path{transform-origin:center;transform:scaleX(-1)}
 .map__head{padding:4vh 0 0 2vw;width:67vw;text-shadow:0 2px 6px #12070a}
 .map__head h2{display:flex;align-items:center;gap:.32em}
 .map__head .sigil{
@@ -164,7 +167,7 @@
 }
 .map-controls .btn:first-child{justify-self:start}
 .map-controls .btn:last-child{justify-self:end}
-.map-controls ol{display:flex;flex-direction:row-reverse;padding:0;list-style:none;margin:0;background:linear-gradient(#966e46,#966e46) center/100% 2px no-repeat;gap:1.35vw}
+.map-controls ol{display:flex;padding:0;list-style:none;margin:0;background:linear-gradient(#966e46,#966e46) center/100% 2px no-repeat;gap:1.35vw}
 .map-controls li{
   display:grid;place-items:center;width:min(3.5vw,6vh);aspect-ratio:1;
   border-radius:50%;background:#231812;border:1px solid #956c49;color:#e0bb8f;

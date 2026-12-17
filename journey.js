@@ -96,7 +96,7 @@ const journey = (() => {
 
   function route(n, chapter, boarding) {
     const [name, ink] = gangs[n-1];
-    // Паровоз слева. Нумерация идёт от хвоста, в порядке прохождения.
+    // Нумерация идёт от хвоста к паровозу. CSS разворачивает весь состав.
     const fromEngine = gangs.length - n;
     const coaches = gangs.map((gang,i) => coach(gang,i,n)).reverse();
     const steps = gangs.map((g,i) => `<li class="${i+1<n ? 'past' : i+1===n ? 'present' : ''}" title="${g[0]}">${i+1}</li>`).join('');
