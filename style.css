@@ -716,3 +716,30 @@ body[data-screen="task"] .veil{
   .key{padding:.25em 0}
   .game__foot{font-size:1.45vw}
 }
+
+/* Раунды внутри вагона */
+.view--task{gap:1vh}
+.view--task .game{gap:1.2vh}
+.view--task .game__q{font-size:min(1.65vw,3vh)}
+.view--task .btn--small{font-size:min(1.4vw,2.5vh);align-self:center}
+.task__bar{align-items:center;font-size:1.4vw;color:var(--glow)}
+.task__bar .btn--primary{margin-left:auto}
+.cue{justify-content:center;align-items:center;color:var(--glow);font: bold 4vw var(--font-title);text-shadow:0 3px 12px #000}
+.meme{width:100%;flex:1;min-height:0;object-fit:contain}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));flex:1;gap:1vw}
+.option{border:2px solid var(--frame);border-radius:14px;background:linear-gradient(#392919,#1e130c);color:var(--text);font:600 1.85vw var(--font-ui);cursor:pointer}
+.option b{color:var(--glow)}
+.option:hover:enabled,.option.picked{border-color:var(--glow);background:#67401b}
+.option.right{background:#184e34;border-color:#99dc91}
+.option.wrong{background:#702920;border-color:#fa9273}
+.verdict{font-size:1.45vw;margin:0}
+[data-kind=survey] .cells{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr);grid-auto-flow:column;gap:.65vh .6vw}
+[data-kind=survey] .cells:has(:nth-child(7)){grid-template-rows:repeat(4,1fr)}
+[data-kind=survey] .cell{flex-direction:row;justify-content:space-between;padding:.15em .5em;gap:.4em}
+[data-kind=survey] .cell__num{margin:auto;font-size:2vw}
+[data-kind=survey] .cell__ans{text-align:left;font-size:min(1.23vw,2.1vh)}
+[data-kind=survey] .cell__pts{font-size:1.55vw;white-space:nowrap}
+[data-kind=survey] .game__foot .btn{font-size:1.3vw;padding:.3em .9em}
+[data-kind=word] .key{padding:.25em 0;font-size:min(1.6vw,3vh)}
+[data-kind=word] .slot{height:7vh;width:3.7vw;font-size:2.7vw}
+[data-kind=word] .word{padding:0}

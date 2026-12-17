@@ -3,7 +3,7 @@
    Ничего не собирается, ничего не грузится из сети. Открывается двойным
    кликом по index.html.
 
-   ВСЁ, ЧТО ВЕДУЩИЙ ПРАВИТ РУКАМИ, — БЛОК CONFIG И СПИСОК TASKS НИЖЕ.
+   ВСЁ, ЧТО ВЕДУЩИЙ ПРАВИТ РУКАМИ, — БЛОК CONFIG И СПИСОК TASKS В rounds.js.
    ===================================================================== */
 
 (function () {
@@ -44,143 +44,6 @@
     'Коробка конфет', 'Беспроводные наушники', 'Подарочная карта', 'Новогодний бокс'
   ];
 
-  /* Задания по вагонам. Восемь записей — восемь вагонов.
-     type: 'a' — сто к одному, 'b' — поле чудес,
-           'c' — расставь по порядку, 'd' — счётчик.
-     hint (необязательно) — подсказка ведущему, открывается кнопкой. */
-  const TASKS = [
-    {
-      wagon: 1,
-      type: 'a',
-      title: 'Сто к одному: что в дороге нужно',
-      chapter: 'Шесть пустых крючков',
-      story: 'Вы стучите в дверь. В ответ кто-то отодвигает засов, но лишь на палец. «Свои? Тогда скажите, что пропало с моих шести крючков. Утром я развесил тут всё, что ковбой берёт в дорогу. Револьвер при мне, его не считайте».',
-      text: 'Банда называет версии, ведущий открывает подходящую ячейку. «Мимо» — если версии на табло нет. Очки считаются сами.',
-      hint: 'Если банда молчит дольше десяти секунд — подскажите первую букву ответа.',
-      game: {
-        question: 'Что ковбой берёт в дорогу, кроме револьвера?',
-        cells: [
-          { answer: 'Шляпа', points: 34 },
-          { answer: 'Лошадь', points: 26 },
-          { answer: 'Вода', points: 18 },
-          { answer: 'Верёвка', points: 12 },
-          { answer: 'Виски', points: 7 },
-          { answer: 'Библия', points: 3 }
-        ]
-      }
-    },
-    {
-      wagon: 2,
-      type: 'b',
-      title: 'Поле чудес: главный аргумент',
-      chapter: 'Последнее слово',
-      story: 'За дверью спорят о цене билета. Вдруг наступает тишина. Из-под двери выползает билет с девятью дырками. «Ковбой привёл один веский аргумент, — шепчет кондуктор. — Назовёте его по буквам — поедете бесплатно».',
-      text: 'Банда называет буквы по одной. Есть буква — открывается, нет — промах и буква зачёркивается.',
-      hint: 'Слово начинается с той же буквы, что и «разговор».',
-      game: {
-        word: 'РЕВОЛЬВЕР',
-        hint: 'Главный аргумент ковбоя в споре с кондуктором'
-      }
-    },
-    {
-      wagon: 3,
-      type: 'c',
-      title: 'Порядок: как грабят поезд',
-      chapter: 'План на салфетках',
-      story: 'Ветер несёт по крыше шесть салфеток. Вы ловите последнюю за самый край и узнаёте почерк главаря. Это же ваш план! Судя по верхней салфетке, вы уже уходите в закат. А добыча всё ещё в поезде. Восстановите порядок событий.',
-      text: 'Ведущий читает названия, банда расставляет этапы. Клик по карточке — выбор, клик по другой — обмен местами. «Проверить» красит верное зелёным, ошибки красным.',
-      hint: '',
-      game: {
-        question: 'Расставь этапы ограбления по порядку',
-        items: [
-          'Выследить поезд',
-          'Собрать банду',
-          'Договориться с кочегаром',
-          'Остановить состав',
-          'Вынести добычу',
-          'Уйти в закат'
-        ]
-      }
-    },
-    {
-      wagon: 4,
-      type: 'd',
-      title: 'Счётчик: фильмы про Дикий Запад',
-      chapter: 'Сеанс для призраков',
-      story: 'В щели между досками мелькают чёрно-белые кадры. По ту сторону двери сидят призраки в ковбойских шляпах. «Сорок лет смотрим одну и ту же ленту, — вздыхает киномеханик. — Что ещё можно показать про Дикий Запад?» Называйте фильмы по очереди.',
-      text: 'Банда называет фильмы по очереди. Ведущий считает кликами. Победы нет — закрываете вручную, когда темп упал.',
-      hint: 'Спорные ответы считайте, если банда может назвать год.',
-      game: {
-        question: 'Кто больше назовёт фильмов про Дикий Запад?'
-      }
-    },
-    {
-      wagon: 5,
-      type: 'a',
-      title: 'Сто к одному: что в сундуке',
-      chapter: 'Сундук с характером',
-      story: 'За стеной что-то тяжело ворочается. «Да нет же, я не набит золотом под завязку!» — басит чей-то голос. Вы заглядываете в замочную скважину. Говорит сундук. Он обещает открыть крышку, если вы угадаете, что ещё он хранит. У него шесть секретов.',
-      text: 'Банда называет версии, ведущий открывает ячейки. Очки складываются внизу табло.',
-      hint: 'Самая популярная версия — то, чего в сундуке больше всего.',
-      game: {
-        question: 'Что находят в сундуке, кроме золота?',
-        cells: [
-          { answer: 'Пыль', points: 31 },
-          { answer: 'Карта', points: 24 },
-          { answer: 'Пауки', points: 16 },
-          { answer: 'Старые письма', points: 11 },
-          { answer: 'Монеты', points: 9 },
-          { answer: 'Проклятие', points: 5 }
-        ]
-      }
-    },
-    {
-      wagon: 6,
-      type: 'b',
-      title: 'Поле чудес: где ночует ковбой',
-      chapter: 'Номер под звёздами',
-      story: 'К двери прибита гостиничная книга. Один из гостей вывел в ней: «Спал как убитый. Вместо потолка — звёзды. Утром разбудила лошадь». Дождь размыл название места. Осталось шесть пустых клеток. Восстановите запись по буквам.',
-      text: 'Буквы называются по одной. Промахи считаются, но игру это не останавливает.',
-      hint: 'Там нет ни одного дерева.',
-      game: {
-        word: 'ПРЕРИЯ',
-        hint: 'Там, где ковбой видит звёзды вместо потолка'
-      }
-    },
-    {
-      wagon: 7,
-      type: 'c',
-      title: 'Порядок: как собран состав',
-      chapter: 'Поезд без начала',
-      story: 'Вы нащупываете в темноте маленький поезд. Стоит повернуть колёсико, и где-то впереди гудит настоящий гудок. Похоже, игрушка управляет составом. Только кто-то перепутал все вагоны. Соберите их по порядку, от головы до хвоста.',
-      text: 'Банда расставляет вагоны от головы состава к хвосту. Затем «Проверить».',
-      hint: 'Сразу за паровозом всегда идёт почта.',
-      game: {
-        question: 'Расставь вагоны от головы состава',
-        items: [
-          'Паровоз',
-          'Почтовый вагон',
-          'Багажный вагон',
-          'Вагон-ресторан',
-          'Спальный вагон',
-          'Вагон для скота'
-        ]
-      }
-    },
-    {
-      wagon: 8,
-      type: 'd',
-      title: 'Счётчик: города золотой лихорадки',
-      chapter: 'Цена последней двери',
-      story: 'Из окошка выглядывает старый старатель. На ладони у него горсть самородков. «За каждое место, где люди искали золото, отдам вам по одному». Он подбрасывает первый самородок и ловит его на лету. Какие города и края вы назовёте?',
-      text: 'Банда называет города и места, где искали золото. Ведущий считает кликами.',
-      hint: 'Принимайте и вымышленные города из вестернов.',
-      game: {
-        question: 'Кто больше назовёт городов золотой лихорадки?'
-      }
-    }
-  ];
-
   /* ------------------------- СЛУЖЕБНОЕ ------------------------- */
 
   const VERSION = 1;
@@ -219,7 +82,6 @@
 
   let state = initialState();
   // Несохраняемое состояние интерфейса.
-  const ui = { hintOpen: false };
   let pendingConfirm = null;
   let liveGame = null;
 
@@ -293,16 +155,6 @@
     return a;
   }
 
-  function shuffleIdx(n) {
-    const idx = Array.from({ length: n }, (_, i) => i);
-    if (n < 2) return idx;
-    let out = shuffle(idx);
-    // Порядок не должен случайно совпасть с правильным.
-    let guard = 0;
-    while (out.every((v, i) => v === i) && guard++ < 20) out = shuffle(idx);
-    return out;
-  }
-
   function uniqueLetters(word) {
     const out = [];
     for (const ch of word.toUpperCase()) {
@@ -321,51 +173,17 @@
 
   /* ------------------------- ИГРЫ: СОСТОЯНИЕ ------------------------- */
 
-  function initGame(task) {
-    if (task.type === 'a') {
-      return { opened: task.game.cells.map(() => false), misses: 0 };
-    }
-    if (task.type === 'b') {
-      return { guessed: [], misses: 0 };
-    }
-    if (task.type === 'c') {
-      return { order: shuffleIdx(task.game.items.length), selected: null, checked: false };
-    }
-    return { count: 0 };
-  }
-
-  function gameShapeOk(task, g) {
-    if (!g || typeof g !== 'object') return false;
-    if (task.type === 'a') {
-      return Array.isArray(g.opened) && g.opened.length === task.game.cells.length;
-    }
-    if (task.type === 'b') {
-      return Array.isArray(g.guessed) && typeof g.misses === 'number';
-    }
-    if (task.type === 'c') {
-      return Array.isArray(g.order) &&
-        g.order.length === task.game.items.length &&
-        g.order.every(v => Number.isInteger(v) && v >= 0 && v < g.order.length);
-    }
-    return typeof g.count === 'number';
-  }
-
   function gameState(task) {
-    const k = String(task.wagon);
-    if (!gameShapeOk(task, state.games[k])) {
-      state.games[k] = initGame(task);
+    let game = state.games[task.wagon];
+    if (game?.type !== task.type || !Number.isInteger(game.index) || !task.rounds[game.index] || !Array.isArray(game.cards)) {
+      game = state.games[task.wagon] = { type: task.type, index: 0, cards: [] };
     }
-    return state.games[k];
-  }
-
-  function isWin(task, g) {
-    if (task.type === 'a') return g.opened.every(Boolean);
-    if (task.type === 'b') {
-      const letters = uniqueLetters(task.game.word);
-      return letters.every(l => g.guessed.indexOf(l) !== -1);
-    }
-    if (task.type === 'c') return g.order.every((v, i) => v === i);
-    return false;
+    const round = task.rounds[game.index];
+    const g = game.cards[game.index] ??= {
+      misses: 0, guessed: [], opened: round.cells?.map(() => false),
+      choice: null, revealed: false
+    };
+    return { task, game, round, g };
   }
 
   /* ------------------------- ЭКРАНЫ ------------------------- */
@@ -656,41 +474,52 @@
     const task = taskForWagon(state.currentWagon);
     if (!task) return '<section class="view"><p>Задание не найдено.</p></section>';
 
-    const g = gameState(task);
-    const won = isWin(task, g);
-
-    const hint = task.hint
-      ? '<div class="task__hintrow">' +
-          '<button class="btn btn--ghost btn--small" data-action="toggle-hint">Подсказка</button>' +
-          '<p class="hint' + (ui.hintOpen ? '' : ' hidden') + '">' + task.hint + '</p>' +
-        '</div>'
-      : '';
-
-    return '' +
-      '<section class="view view--task">' +
-        '<div class="task__head">' +
-          '<div class="task__no">Вагон ' + task.wagon + '</div>' +
-          '<h2 class="h2">' + task.title + '</h2>' +
-        '</div>' +
-        '<p class="task__text">' + task.text + '</p>' +
-        hint +
-        renderGame(task, g) +
-        '<div class="task__bar">' +
-          '<button class="btn btn--primary' + (won ? ' btn--won' : '') + '" data-action="wagon-done">Пройдено</button>' +
-        '</div>' +
-        '<div class="timer" id="timer">0</div>' +
-      '</section>';
+    const { game, round, g } = gameState(task);
+    const n = game.index + 1;
+    const total = task.rounds.length;
+    const reserve = task.type === 'word' && n > 3;
+    const count = task.type === 'word' ? (reserve ? 'Запасное ' + (n - 3) + ' из 2' : n + ' из 3') : n + ' из ' + total;
+    const nav = total > 1 ? `
+      <button class="btn btn--small" data-action="previous-round" ${n === 1 ? 'disabled' : ''}>← Предыдущее</button>
+      <span>${count}</span>
+      <button class="btn btn--small" data-action="next-round" ${n === total ? 'disabled' : ''}>${task.type === 'word' && n === 3 ? 'К запасным' : 'Дальше'} →</button>` : '';
+    return `<section class="view view--task" data-kind="${task.type}">
+      <div class="task__head"><div class="task__no">Вагон ${task.wagon}</div><h2 class="h2">${task.chapter}</h2></div>
+      <p class="task__text">${task.text}</p>
+      ${renderGame(task.type, round, g, n)}
+      <div class="task__bar">${nav}
+        <button class="btn btn--primary" data-action="wagon-done">Пройдено</button>
+      </div>
+      <div class="timer" id="timer">0</div>
+    </section>`;
   }
 
-  function renderGame(task, g) {
-    if (task.type === 'a') return gameA(task, g);
-    if (task.type === 'b') return gameB(task, g);
-    if (task.type === 'c') return gameC(task, g);
-    return gameD(task, g);
+  function renderGame(type, round, g, n) {
+    if (type === 'survey') return surveyBoard(round, g);
+    if (type === 'word') return wordBoard(round, g);
+    if (type === 'quiz') {
+      const options = round.options.map((option, i) => {
+        const right = g.revealed && i === round.correct;
+        const picked = g.choice === i;
+        const status = right ? 'right' : picked ? (g.revealed ? 'wrong' : 'picked') : '';
+        return `<button class="option ${status}" data-action="choose" data-idx="${i}" ${g.revealed ? 'disabled' : ''}>
+          <b>${'АБВГ'[i]}.</b> ${option} ${right ? '✓' : status === 'wrong' ? '✗' : ''}</button>`;
+      }).join('');
+      return `<div class="game"><p class="game__q">${round.question}</p>
+        <div class="options">${options}</div>
+        ${g.revealed ? `<p class="verdict">${g.choice === round.correct ? 'Верно!' : 'Правильный ответ — ' + 'АБВГ'[round.correct] + '.'} ${round.note || ''}</p>` :
+          `<button class="btn btn--small" data-action="reveal" ${g.choice === null ? 'disabled' : ''}>Проверить ответ</button>`}
+      </div>`;
+    }
+    if (type === 'meme') return `<div class="game">
+      <img class="meme" src="${g.revealed ? round.answer : round.clue}" alt="${g.revealed ? 'Ответ' : 'Задание'} № ${n}">
+      <button class="btn btn--small" data-action="reveal">${g.revealed ? 'Вернуть задание' : 'Показать ответ'}</button>
+    </div>`;
+    return `<div class="game cue">${type === 'private' ? 'Карточка № ' + n : 'Слово ведущему'}</div>`;
   }
 
-  function gameA(task, g) {
-    const cells = task.game.cells;
+  function surveyBoard(round, g) {
+    const cells = round.cells;
     let sum = 0;
     let board = '';
     cells.forEach(function (c, i) {
@@ -698,7 +527,7 @@
         sum += c.points;
         board += '<button class="cell cell--open" data-action="noop">' +
           '<span class="cell__ans">' + c.answer + '</span>' +
-          '<span class="cell__pts">' + c.points + '</span></button>';
+          '<span class="cell__pts">' + c.points.toLocaleString("ru-RU") + '</span></button>';
       } else {
         board += '<button class="cell" data-action="open-cell" data-idx="' + i + '">' +
           '<span class="cell__num">' + (i + 1) + '</span></button>';
@@ -707,18 +536,18 @@
 
     return '' +
       '<div class="game game--a">' +
-        '<p class="game__q">' + task.game.question + '</p>' +
+        '<p class="game__q">' + round.question + '</p>' +
         '<div class="cells">' + board + '</div>' +
         '<div class="game__foot">' +
-          '<div class="score">Очки: <b>' + sum + '</b></div>' +
+          '<div class="score">Обращений: <b>' + sum.toLocaleString('ru-RU') + '</b></div>' +
           '<button class="btn" data-action="miss">Мимо</button>' +
           '<div class="misses">Промахи: <b>' + g.misses + '</b></div>' +
         '</div>' +
       '</div>';
   }
 
-  function gameB(task, g) {
-    const word = task.game.word.toUpperCase();
+  function wordBoard(round, g) {
+    const word = round.word.toUpperCase();
     const letters = uniqueLetters(word);
 
     let slots = '';
@@ -741,55 +570,14 @@
 
     return '' +
       '<div class="game game--b">' +
-        '<p class="game__q">' + task.game.hint + '</p>' +
+        '<p class="game__q">' + round.hint + '</p>' +
         '<div class="word">' + slots + '</div>' +
         '<div class="game__foot">' +
-          '<div class="misses">Промахов: <b>' + g.misses + '</b> из 3</div>' +
+          '<div class="misses">Промахов: <b>' + g.misses + '</b></div>' +
           '<div class="muted">Открыто букв: ' + openedLetters + ' из ' + letters.length + '</div>' +
         '</div>' +
         '<div class="alphabet">' + keys + '</div>' +
-      '</div>';
-  }
-
-  function gameC(task, g) {
-    const items = task.game.items;
-    let cards = '';
-    g.order.forEach(function (itemIdx, slot) {
-      let cls = 'ord';
-      if (g.selected === slot) cls += ' ord--sel';
-      if (g.checked) cls += (itemIdx === slot ? ' ord--ok' : ' ord--bad');
-      cards += '<button class="' + cls + '" data-action="order-pick" data-slot="' + slot + '">' +
-        '<span class="ord__pos">' + (slot + 1) + '</span>' +
-        '<span class="ord__txt">' + items[itemIdx] + '</span></button>';
-    });
-
-    let verdict = 'Выберите две карточки, чтобы поменять их местами';
-    if (g.checked) {
-      verdict = g.order.every((v, i) => v === i)
-        ? 'Порядок верный'
-        : 'Есть ошибки — поправьте и проверьте снова';
-    }
-
-    return '' +
-      '<div class="game game--c">' +
-        '<p class="game__q">' + task.game.question + '</p>' +
-        '<div class="order">' + cards + '</div>' +
-        '<div class="game__foot">' +
-          '<button class="btn" data-action="order-check">Проверить</button>' +
-          '<div class="muted">' + verdict + '</div>' +
-        '</div>' +
-      '</div>';
-  }
-
-  function gameD(task, g) {
-    return '' +
-      '<div class="game game--d">' +
-        '<p class="game__q">' + task.game.question + '</p>' +
-        '<div class="scoreboard">' +
-          '<button class="btn btn--round" data-action="counter-minus">−</button>' +
-          '<div class="scoreboard__num">' + g.count + '</div>' +
-          '<button class="btn btn--round" data-action="counter-plus">+</button>' +
-        '</div>' +
+        (openedLetters === letters.length ? '' : '<button class="btn btn--small" data-action="reveal">Открыть слово</button>') +
       '</div>';
   }
 
@@ -922,12 +710,11 @@
   function leaveScene() {
     if (race) finishRace();
     effects.onFrame(null);
-    ui.hintOpen = false;
   }
 
   function jumpTo(stage, number) {
     if (!liveGame) {
-      liveGame = { state, hint:ui.hintOpen, raceStage:race?.stage, at:Date.now() };
+      liveGame = { state, raceStage:race?.stage, at:Date.now() };
       state = structuredClone(state);
     }
     leaveScene();
@@ -947,7 +734,6 @@
       leaveScene();
       state = saved.state;
       if (state.timer.endsAt) state.timer.endsAt += Date.now() - saved.at;
-      ui.hintOpen = saved.hint;
       render(true);
       if (saved.raceStage != null) {
         handleAction('start');
@@ -999,7 +785,6 @@
 
   function hardReset() {
     state = initialState();
-    ui.hintOpen = false;
     render();
   }
 
@@ -1039,7 +824,7 @@
   function currentGame() {
     const task = taskForWagon(state.currentWagon);
     if (!task) return null;
-    return { task: task, g: gameState(task) };
+    return gameState(task);
   }
 
   function accent(selector) {
@@ -1111,13 +896,11 @@
         break;
 
       case 'to-task':
-        ui.hintOpen = false;
         go('task');
         break;
 
       case 'wagon-done':
         state.currentWagon += 1;
-        ui.hintOpen = false;
         go('episode');
         break;
 
@@ -1150,8 +933,25 @@
         closeConfirm();
         break;
 
-      case 'toggle-hint':
-        ui.hintOpen = !ui.hintOpen;
+      case 'previous-round':
+      case 'next-round': {
+        const index = cur.game.index + (action === 'next-round' ? 1 : -1);
+        if (!cur.task.rounds[index]) return;
+        cur.game.index = index;
+        timerReset();
+        render();
+        break;
+      }
+
+      case 'choose':
+        if (cur.g.revealed) return;
+        cur.g.choice = Number(el.dataset.idx);
+        render();
+        break;
+
+      case 'reveal':
+        if (cur.task.type === 'word') cur.g.guessed = [...new Set([...cur.g.guessed, ...uniqueLetters(cur.round.word)])];
+        else cur.g.revealed = !cur.g.revealed;
         render();
         break;
 
@@ -1162,24 +962,24 @@
       }
 
       case 'open-cell':
-        if (!cur || cur.task.type !== 'a') return;
+        if (!cur || cur.task.type !== 'survey') return;
         cur.g.opened[Number(el.dataset.idx)] = true;
         render();
         accent('.cell:nth-child(' + (Number(el.dataset.idx) + 1) + ')');
         break;
 
       case 'miss':
-        if (!cur || cur.task.type !== 'a') return;
+        if (!cur || cur.task.type !== 'survey') return;
         cur.g.misses += 1;
         render();
         break;
 
       case 'guess-letter': {
-        if (!cur || cur.task.type !== 'b') return;
+        if (!cur || cur.task.type !== 'word') return;
         const letter = el.dataset.letter;
         if (cur.g.guessed.indexOf(letter) !== -1) return;
         cur.g.guessed.push(letter);
-        if (uniqueLetters(cur.task.game.word).indexOf(letter) === -1) {
+        if (uniqueLetters(cur.round.word).indexOf(letter) === -1) {
           cur.g.misses += 1;
         }
         render();
@@ -1188,49 +988,6 @@
         });
         break;
       }
-
-      case 'order-pick': {
-        if (!cur || cur.task.type !== 'c') return;
-        const slot = Number(el.dataset.slot);
-        if (cur.g.selected === null) {
-          cur.g.selected = slot;
-        } else if (cur.g.selected === slot) {
-          cur.g.selected = null;
-        } else {
-          const a = cur.g.selected;
-          const t = cur.g.order[a];
-          cur.g.order[a] = cur.g.order[slot];
-          cur.g.order[slot] = t;
-          cur.g.selected = null;
-          cur.g.checked = false;
-          render();
-          accent('.ord:nth-child(' + (a+1) + '), .ord:nth-child(' + (slot+1) + ')');
-          break;
-        }
-        render();
-        break;
-      }
-
-      case 'order-check':
-        if (!cur || cur.task.type !== 'c') return;
-        cur.g.checked = true;
-        cur.g.selected = null;
-        render();
-        break;
-
-      case 'counter-plus':
-        if (!cur || cur.task.type !== 'd') return;
-        cur.g.count += 1;
-        render();
-        accent('.scoreboard__num');
-        break;
-
-      case 'counter-minus':
-        if (!cur || cur.task.type !== 'd') return;
-        cur.g.count = Math.max(0, cur.g.count - 1);
-        render();
-        accent('.scoreboard__num');
-        break;
 
       case 'noop':
         break;
