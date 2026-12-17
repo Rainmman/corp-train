@@ -78,7 +78,8 @@
 [data-screen=map] .veil{
   background:linear-gradient(#0a080edb,#1008124a 26%,transparent 37% 60%,#08080e95 84%,#0d0705 100%)
 }
-[data-screen=map] #land{filter:var(--sky)}
+#landscape,[data-screen=map] #land{display:none}
+[data-screen=map] #landscape{display:block;filter:var(--sky)}
 /* Паровоз справа, снег и шпалы движутся влево. Сохраняем ориентацию табличек и эмблем. */
 [data-screen=map] #weather,.railway,.railway .plate{transform:scaleX(-1)}
 .pennant .sigil path{transform-origin:center;transform:scaleX(-1)}

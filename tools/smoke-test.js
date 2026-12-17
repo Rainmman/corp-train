@@ -305,24 +305,24 @@ async function dealWith(browser, n) {
   await page.keyboard.press('ArrowLeft');
   await frame('chest');
   await page.keyboard.press('ArrowRight');
-  for (const id of ['goat','station','farm','library']) {
+  for (const id of ['goat','station','farm','library','curtain']) {
     await page.keyboard.press('Space');
     await frame(id);
   }
   await page.keyboard.press('Space');
-  await frame('library');
+  await frame('curtain');
   await page.keyboard.press('v');
   await page.click('[data-stage="task"][data-frame="horses"]');
   eq('просмотр сыгранного задания', await count(page, '.cell--open'), 1);
   await page.keyboard.press('v');
   await page.click('[data-command="resume"]');
-  await frame('library');
+  await frame('curtain');
 
   console.log('\n== сброс ==');
   await page.keyboard.press('v');
   await page.click('[data-command="reset"]');
   await page.click('[data-command="cancel"]');
-  await frame('library');
+  await frame('curtain');
   await page.click('[data-command="reset"]');
   await page.click('[data-command="confirm"]');
   eq('сброс вернул на старт', await screen(page), 'start');

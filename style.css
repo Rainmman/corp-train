@@ -540,7 +540,13 @@ h1,h2,h3{margin:0;font-family:var(--font-title);font-weight:700;line-height:1.1}
 :is([data-screen=story],[data-screen=team],[data-screen=task]) #weather,
 [data-screen=story] .veil,body.live[data-screen=task] .veil{display:none}
 :is([data-screen=story],[data-screen=team],[data-screen=task]) .bg{width:100vw;height:100vh}
-:is([data-screen=story],[data-screen=team],[data-screen=task]) #camera img{object-fit:cover}
+:is([data-screen=story],[data-screen=team],[data-screen=task]) #camera img{object-fit:contain}
+.greeting{
+  position:absolute;inset:0;margin:0;display:flex;flex-direction:column;justify-content:center;
+  text-align:center;color:#fff0c7;font:bold min(6.8vw,12vh)/1.25 Georgia,serif;
+  text-shadow:0 .045em .08em #260000,0 0 .5em #470400;pointer-events:none
+}
+.greeting span{font-size:.62em}
 .view--story{justify-content:flex-end;align-items:flex-end}
 .btn.scene-next{
   border:1px solid #e6b566;border-radius:2em;padding:.6em 1.2em;

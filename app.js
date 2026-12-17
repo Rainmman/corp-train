@@ -211,7 +211,7 @@
       const skies = ['none', 'brightness(.93) hue-rotate(-6deg)', 'brightness(.82) hue-rotate(-14deg)',
         'brightness(.68) hue-rotate(-24deg)', 'brightness(1.24) hue-rotate(15deg)',
         'brightness(1.12) hue-rotate(7deg)', 'none', 'brightness(.86)'];
-      $('#land').style.setProperty('--sky', skies[currentWagon() - 1]);
+      $('#landscape').style.setProperty('--sky', skies[currentWagon() - 1]);
     }
     document.body.classList.toggle('winter', !!winter);
     const steam = !!previous && scene[state.screen] !== 'picture';
@@ -281,6 +281,13 @@
       document.body.classList.remove('idle');
       main.firstElementChild?.classList.add('enter');
       if (state.screen === 'story' || taskType === 'live') showControls();
+      if (state.screen === 'draw') new Image().src = 'img/pass.webp';
+      if (state.screen === 'team' || (state.screen === 'story' && currentFrame().game)) {
+        for (const name of teamNames()) {
+          const photo = window.PEOPLE_PHOTOS?.[name];
+          if (photo) new Image().src = photo;
+        }
+      }
       if (['map', 'story'].includes(state.screen)) {
         const next = state.screen === 'map' ? currentFrame() : FRAMES[FRAMES.indexOf(currentFrame()) + 1];
         if (next) new Image().src = frameImage(next);
@@ -458,6 +465,7 @@
     const label = frame.game ? 'К испытанию' :
       next?.wagon && frame.wagon !== next.wagon ? 'В следующий вагон' : 'Дальше';
     return '<section class="view view--story" aria-label="' + frame.label + '">' +
+      (frame.id === 'curtain' ? '<h2 class="greeting">С Новым годом,<br><span>дорогая редакция Яндекс 360 💖</span></h2>' : '') +
       (next ? '<button class="btn scene-next" data-action="' + (frame.game ? 'to-team' : 'next-frame') +
         '">' + label + ' &nbsp; →</button>' : '') + '</section>';
   }

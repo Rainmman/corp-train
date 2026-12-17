@@ -146,7 +146,7 @@ function show(id, src, withSteam = false, festiveCover = null, number = 1) {
   age = 0;
   camera.classList.toggle('station', id === 0 && !winter);
   camera.classList.toggle('arrival', id === 1);
-  get('land').src = src;
+  get(id === 'pass' ? 'landscape' : 'land').src = src;
   if (!winter && typeof id === 'number') get('front').src = src;
   transition = withSteam && !paused ? .85 : null;
   steam.canvas.hidden = transition === null;

@@ -18,6 +18,7 @@ const FRAMES = [
   { id: 'station', label: 'Станция' },
   { id: 'farm', label: 'Ферма' },
   { id: 'library', label: 'У камина' },
+  { id: 'curtain', label: 'Поздравление' },
 ];
 
 const TASKS = [
