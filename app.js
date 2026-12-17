@@ -94,12 +94,21 @@
 
     function restoreNames(names) {
       if (!Array.isArray(names)) return [];
-      const updated = names.map(name => name === 'Марина Синдрякова' ? 'Марина Карелина' : name);
+      const updated = names.map(name => {
+        if (name === 'Марина Синдрякова') return 'Марина Карелина';
+        if (name === 'Валерия Цабинова') return 'Лера Калугина';
+        return name;
+      });
       return [...new Set(updated.filter(name => PEOPLE.includes(name)))];
     }
     s.arrived = restoreNames(data.arrived);
     if (Array.isArray(data.teams) && data.teams.length === 8) {
       s.teams = data.teams.map(restoreNames);
+      // При двух записях оставляем Леру в команде под новой фамилией.
+      if (data.teams.some(team => Array.isArray(team) && team.includes('Лера Калугина'))) {
+        s.teams = s.teams.map((team, i) => team.filter(name =>
+          name !== 'Лера Калугина' || data.teams[i].includes(name)));
+      }
     }
     // Старые сохранения помнят только номер вагона. Оставляем команды и сыгранные раунды.
     let frame = findFrame(data.frame);
