@@ -753,3 +753,20 @@ body[data-screen="task"] .veil{
 [data-kind=word] .game__foot .muted{color:#f6d6a6}
 [data-kind=word] .game__foot .misses,[data-kind=word] .game__foot .muted{font-size:min(1.42vw,2.5vh)}
 [data-kind=word] .game--b{gap:.85vh}
+
+/* Обе иконки находятся на одной картинке. Рамка совпадает с её границами. */
+.intuition{align-items:center}
+.intuition__pair{
+  position:relative;flex:1;min-height:0;width:100%;display:grid;place-items:center;
+  container-type:size
+}
+.intuition__pair img{
+  width:min(100cqw,177.68cqh);height:auto;border-radius:1vh;box-shadow:0 .5vh 2vh #10050099
+}
+.intuition__pair::before,.intuition__pair::after{
+  position:absolute;box-sizing:border-box;width:min(50cqw,88.84cqh);height:min(56.28cqw,100cqh);
+  border:.95vh solid #148446;border-radius:1vh;box-shadow:inset 0 0 0 .25vh #fff;
+}
+.intuition__pair:is([data-answer=left],[data-answer=both])::before{content:"";right:50%}
+.intuition__pair:is([data-answer=right],[data-answer=both])::after{content:"";left:50%}
+.intuition__controls{display:flex;align-items:center;gap:2vw;font-size:min(2vw,3.6vh);text-shadow:0 2px 5px #000}

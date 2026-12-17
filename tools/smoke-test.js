@@ -201,45 +201,6 @@ async function dealWith(browser, n) {
   await page.keyboard.press('Space');
   await frame('tidy');
   await click(page, 'next-frame');
-  await frame('cinema');
-  await click(page, 'to-task');
-  eq('вторая заставка', await text(page, '.view--title h2'), 'Интуиция');
-  await click(page, 'wagon-done');
-  await frame('press');
-  await click(page, 'to-task');
-  eq('восемь слотов в газете', await count(page, '.paper .slot'), 8);
-  await page.locator('[data-letter="А"]').click();
-  eq('промах по букве', await text(page, '.misses'), 'Промахов: 1');
-  await click(page, 'reveal');
-  eq('слово открыто', await page.locator('.word').textContent(), 'ЭВФЕМИЗМ');
-  for (const word of ['ИНТЕРЛИНЬЯЖ', 'ПЕДАНТ', 'АЛЬМАНАХ', 'ЛИТОТА']) {
-    await click(page, 'next-round');
-    await click(page, 'reveal');
-    eq('слово в заметке', (await page.locator('.slot').allTextContents()).join(''), word);
-  }
-  await click(page, 'wagon-done');
-  await frame('show');
-  await click(page, 'to-task');
-  await click(page, 'choose');
-  await click(page, 'reveal');
-  eq('верный вариант', await count(page, '.option.right'), 1);
-  await click(page, 'wagon-done');
-  for (const id of ['dining','chair']) {
-    await frame(id);
-    await click(page, 'next-frame');
-  }
-  eq('между креслом и попугаем нет дверей', await count(page, '.doors.opening'), 0);
-  await frame('parrot');
-  await click(page, 'to-task');
-  eq('попугай без игрового поля', await count(page, '.live .view--story'), 1);
-  await click(page, 'wagon-done');
-  await frame('hall');
-  await click(page, 'next-frame');
-  await frame('fortune');
-  await click(page, 'to-task');
-  await click(page, 'reveal');
-  eq('ответ на мем', await page.getAttribute('.meme','src'), 'img/memes/1-answer.jpeg');
-  await click(page, 'wagon-done');
   await frame('horses');
   await click(page, 'to-task');
   eq('шесть ячеек', await count(page, '.cell'), 6);
@@ -284,6 +245,53 @@ async function dealWith(browser, n) {
   eq('прогресс игры пережил F5', await count(page, '.cell--open'), 1);
   eq('промахи пережили F5', await text(page, '.misses'), 'Промахи: 1');
 
+  await click(page, 'wagon-done');
+  await frame('press');
+  await click(page, 'to-task');
+  eq('восемь слотов в газете', await count(page, '.paper .slot'), 8);
+  await page.locator('[data-letter="А"]').click();
+  eq('промах по букве', await text(page, '.misses'), 'Промахов: 1');
+  await click(page, 'reveal');
+  eq('слово открыто', await page.locator('.word').textContent(), 'ЭВФЕМИЗМ');
+  for (const word of ['ИНТЕРЛИНЬЯЖ', 'ПЕДАНТ', 'АЛЬМАНАХ', 'ЛИТОТА']) {
+    await click(page, 'next-round');
+    await click(page, 'reveal');
+    eq('слово в заметке', (await page.locator('.slot').allTextContents()).join(''), word);
+  }
+  await click(page, 'wagon-done');
+  await frame('show');
+  await click(page, 'to-task');
+  await click(page, 'choose');
+  await click(page, 'reveal');
+  eq('верный вариант', await count(page, '.option.right'), 1);
+  await click(page, 'wagon-done');
+  await frame('dining');
+  await click(page, 'next-frame');
+  await frame('hall');
+  await click(page, 'next-frame');
+  await frame('fortune');
+  await click(page, 'to-task');
+  await click(page, 'reveal');
+  eq('ответ на мем', await page.getAttribute('.meme','src'), 'img/memes/1-answer.jpeg');
+  await click(page, 'wagon-done');
+  await frame('chair');
+  await click(page, 'next-frame');
+  eq('между креслом и попугаем нет дверей', await count(page, '.doors.opening'), 0);
+  await frame('parrot');
+  await click(page, 'to-task');
+  eq('попугай без игрового поля', await count(page, '.live .view--story'), 1);
+  await click(page, 'wagon-done');
+  await frame('cinema');
+  await click(page, 'to-task');
+  for (const answer of ['left','right','left','right','left','left','both']) {
+    await page.locator('.intuition img').evaluate(img => img.decode());
+    eq('ответ скрыт', await page.getAttribute('.intuition__pair','data-answer'), '');
+    await click(page, 'reveal');
+    eq('верная иконка', await page.getAttribute('.intuition__pair','data-answer'), answer);
+    if (answer !== 'both') await click(page, 'next-round');
+  }
+  await click(page, 'reveal');
+  eq('ответ снова скрыт', await page.getAttribute('.intuition__pair','data-answer'), '');
   await click(page, 'wagon-done');
   await frame('chest');
   await click(page, 'to-task');

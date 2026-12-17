@@ -3,15 +3,15 @@ const FRAMES = [
   { id: 'speech', label: 'Речь Лианы' },
   { id: 'luggage', label: 'Беспорядок', wagon: 1, game: true },
   { id: 'tidy', label: 'Порядок', wagon: 1 },
-  { id: 'cinema', label: 'Кинотеатр', wagon: 2, game: true },
+  { id: 'horses', label: 'Лошади', wagon: 2, game: true },
   { id: 'press', label: 'Типография', wagon: 3, game: true },
   { id: 'show', label: 'Ведущий', wagon: 4, game: true },
   { id: 'dining', label: 'Ресторан' },
-  { id: 'chair', label: 'Кресло', wagon: 5 },
-  { id: 'parrot', label: 'Попугай', wagon: 5, game: true },
-  { id: 'hall', label: 'Коридор', wagon: 6 },
-  { id: 'fortune', label: 'Гадалка', wagon: 6, game: true },
-  { id: 'horses', label: 'Лошади', wagon: 7, game: true },
+  { id: 'hall', label: 'Коридор', wagon: 5 },
+  { id: 'fortune', label: 'Гадалка', wagon: 5, game: true },
+  { id: 'chair', label: 'Кресло', wagon: 6 },
+  { id: 'parrot', label: 'Попугай', wagon: 6, game: true },
+  { id: 'cinema', label: 'Кинотеатр', wagon: 7, game: true },
   { id: 'chest', label: 'Ларец', wagon: 8, game: true },
   { id: 'letter', label: 'Конверт', wagon: 8 },
   { id: 'goat', label: 'Коза' },
@@ -28,162 +28,6 @@ const TASKS = [
   },
   {
     "wagon": 2,
-    "type": "title",
-    "chapter": "Интуиция"
-  },
-  {
-    "wagon": 3,
-    "type": "word",
-    "chapter": "Поле чудес",
-    "text": "Восстановите пропущенное слово по буквам или назовите его целиком.",
-    "rounds": [
-      {
-        "word": "ЭВФЕМИЗМ",
-        "headline": "Деликатное дело",
-        "before": "Вместо «потеряли вещи» проводник написал «багаж задержался в пути». Такой",
-        "after": "помог ему смягчить неприятную новость."
-      },
-      {
-        "word": "ИНТЕРЛИНЬЯЖ",
-        "headline": "Строки слиплись",
-        "before": "После тряски строчки в газете наползли одна на другую. Наборщик увеличил",
-        "punctuation": ",",
-        "after": "и расстояние между базовыми линиями соседних строк вновь стало прежним."
-      },
-      {
-        "word": "ПЕДАНТ",
-        "headline": "Ревизор в поезде",
-        "before": "Он трижды измерил поля газеты и велел перепечатать тираж из-за одной запятой. Такой",
-        "after": "найдёт изъян даже в пустом бланке."
-      },
-      {
-        "word": "АЛЬМАНАХ",
-        "headline": "Поэты в пути",
-        "before": "Пассажиры принесли в редакцию стихи и рассказы. К Новому году из этих работ разных авторов мы выпустим",
-        "after": "под названием «Зимний экспресс»."
-      },
-      {
-        "word": "ЛИТОТА",
-        "headline": "Маленькая неточность",
-        "before": "Про огромный паровоз наш поэт написал «машинка с ноготок». Это",
-        "after": "— намеренное преуменьшение, полная противоположность гиперболе."
-      }
-    ]
-  },
-  {
-    "wagon": 4,
-    "type": "quiz",
-    "chapter": "Кто хочет стать миллионером?",
-    "text": "Обсудите варианты и назовите один ответ.",
-    "rounds": [
-      {
-        "question": "Какой знак препинания в русском языке появился раньше остальных?",
-        "options": [
-          "Восклицательный знак",
-          "Точка",
-          "Тире",
-          "Многоточие"
-        ],
-        "correct": 1
-      },
-      {
-        "question": "Как в интерфейсах называют короткое сообщение, которое появляется на экране и через несколько секунд исчезает?",
-        "options": [
-          "Крекер",
-          "Тост",
-          "Бисквит",
-          "Сухарик"
-        ],
-        "correct": 1
-      },
-      {
-        "question": "Какой из этих вариантов превратит слово «Ковбой» в жирный текст в Markdown?",
-        "options": [
-          "#Ковбой#",
-          "//Ковбой//",
-          "**Ковбой**",
-          "!!Ковбой!!"
-        ],
-        "correct": 2
-      },
-      {
-        "question": "Сколько раз наступает Новый год в России, если учитывать все часовые зоны?",
-        "options": [
-          "9",
-          "10",
-          "11",
-          "12"
-        ],
-        "correct": 2
-      },
-      {
-        "question": "По какой из этих ссылок можно перейти сразу к нужному разделу статьи, а не к её началу?",
-        "options": [
-          "help.ru/article?settings",
-          "help.ru/article&settings",
-          "help.ru/article/settings",
-          "help.ru/article#settings"
-        ],
-        "correct": 3,
-        "note": "Символ решётки отделяет идентификатор фрагмента страницы — например, конкретного заголовка."
-      }
-    ]
-  },
-  {
-    "wagon": 5,
-    "type": "live",
-    "chapter": "На букву «П»"
-  },
-  {
-    "wagon": 6,
-    "type": "meme",
-    "chapter": "Угадай мем",
-    "text": "Посмотрите на картинку и назовите мем.",
-    "rounds": [
-      {
-        "clue": "img/memes/1-clue.jpeg",
-        "answer": "img/memes/1-answer.jpeg"
-      },
-      {
-        "clue": "img/memes/2-clue.jpeg",
-        "answer": "img/memes/2-answer.jpeg"
-      },
-      {
-        "clue": "img/memes/3-clue.jpeg",
-        "answer": "img/memes/3-answer.jpeg"
-      },
-      {
-        "clue": "img/memes/4-clue.jpeg",
-        "answer": "img/memes/4-answer.jpeg"
-      },
-      {
-        "clue": "img/memes/5-clue.webp",
-        "answer": "img/memes/5-answer.jpeg"
-      },
-      {
-        "clue": "img/memes/6-clue.jpeg",
-        "answer": "img/memes/6-answer.jpeg"
-      },
-      {
-        "clue": "img/memes/7-clue.webp",
-        "answer": "img/memes/7-answer.jpeg"
-      },
-      {
-        "clue": "img/memes/8-clue.jpeg",
-        "answer": "img/memes/8-answer.jpeg"
-      },
-      {
-        "clue": "img/memes/9-clue.jpeg",
-        "answer": "img/memes/9-answer.jpeg"
-      },
-      {
-        "clue": "img/memes/10-clue.jpeg",
-        "answer": "img/memes/10-answer.jpeg"
-      }
-    ]
-  },
-  {
-    "wagon": 7,
     "type": "survey",
     "chapter": "100 к 1",
     "text": "Называйте ответы. Чем чаще они встречались, тем выше их место на табло.",
@@ -336,6 +180,200 @@ const TASKS = [
             "points": 1722
           }
         ]
+      }
+    ]
+  },
+  {
+    "wagon": 3,
+    "type": "word",
+    "chapter": "Поле чудес",
+    "text": "Восстановите пропущенное слово по буквам или назовите его целиком.",
+    "rounds": [
+      {
+        "word": "ЭВФЕМИЗМ",
+        "headline": "Деликатное дело",
+        "before": "Вместо «потеряли вещи» проводник написал «багаж задержался в пути». Такой",
+        "after": "помог ему смягчить неприятную новость."
+      },
+      {
+        "word": "ИНТЕРЛИНЬЯЖ",
+        "headline": "Строки слиплись",
+        "before": "После тряски строчки в газете наползли одна на другую. Наборщик увеличил",
+        "punctuation": ",",
+        "after": "и расстояние между базовыми линиями соседних строк вновь стало прежним."
+      },
+      {
+        "word": "ПЕДАНТ",
+        "headline": "Ревизор в поезде",
+        "before": "Он трижды измерил поля газеты и велел перепечатать тираж из-за одной запятой. Такой",
+        "after": "найдёт изъян даже в пустом бланке."
+      },
+      {
+        "word": "АЛЬМАНАХ",
+        "headline": "Поэты в пути",
+        "before": "Пассажиры принесли в редакцию стихи и рассказы. К Новому году из этих работ разных авторов мы выпустим",
+        "after": "под названием «Зимний экспресс»."
+      },
+      {
+        "word": "ЛИТОТА",
+        "headline": "Маленькая неточность",
+        "before": "Про огромный паровоз наш поэт написал «машинка с ноготок». Это",
+        "after": "— намеренное преуменьшение, полная противоположность гиперболе."
+      }
+    ]
+  },
+  {
+    "wagon": 4,
+    "type": "quiz",
+    "chapter": "Кто хочет стать миллионером?",
+    "text": "Обсудите варианты и назовите один ответ.",
+    "rounds": [
+      {
+        "question": "Какой знак препинания в русском языке появился раньше остальных?",
+        "options": [
+          "Восклицательный знак",
+          "Точка",
+          "Тире",
+          "Многоточие"
+        ],
+        "correct": 1
+      },
+      {
+        "question": "Как в интерфейсах называют короткое сообщение, которое появляется на экране и через несколько секунд исчезает?",
+        "options": [
+          "Крекер",
+          "Тост",
+          "Бисквит",
+          "Сухарик"
+        ],
+        "correct": 1
+      },
+      {
+        "question": "Какой из этих вариантов превратит слово «Ковбой» в жирный текст в Markdown?",
+        "options": [
+          "#Ковбой#",
+          "//Ковбой//",
+          "**Ковбой**",
+          "!!Ковбой!!"
+        ],
+        "correct": 2
+      },
+      {
+        "question": "Сколько раз наступает Новый год в России, если учитывать все часовые зоны?",
+        "options": [
+          "9",
+          "10",
+          "11",
+          "12"
+        ],
+        "correct": 2
+      },
+      {
+        "question": "По какой из этих ссылок можно перейти сразу к нужному разделу статьи, а не к её началу?",
+        "options": [
+          "help.ru/article?settings",
+          "help.ru/article&settings",
+          "help.ru/article/settings",
+          "help.ru/article#settings"
+        ],
+        "correct": 3,
+        "note": "Символ решётки отделяет идентификатор фрагмента страницы — например, конкретного заголовка."
+      }
+    ]
+  },
+  {
+    "wagon": 5,
+    "type": "meme",
+    "chapter": "Угадай мем",
+    "text": "Посмотрите на картинку и назовите мем.",
+    "rounds": [
+      {
+        "clue": "img/memes/1-clue.jpeg",
+        "answer": "img/memes/1-answer.jpeg"
+      },
+      {
+        "clue": "img/memes/2-clue.jpeg",
+        "answer": "img/memes/2-answer.jpeg"
+      },
+      {
+        "clue": "img/memes/3-clue.jpeg",
+        "answer": "img/memes/3-answer.jpeg"
+      },
+      {
+        "clue": "img/memes/4-clue.jpeg",
+        "answer": "img/memes/4-answer.jpeg"
+      },
+      {
+        "clue": "img/memes/5-clue.webp",
+        "answer": "img/memes/5-answer.jpeg"
+      },
+      {
+        "clue": "img/memes/6-clue.jpeg",
+        "answer": "img/memes/6-answer.jpeg"
+      },
+      {
+        "clue": "img/memes/7-clue.webp",
+        "answer": "img/memes/7-answer.jpeg"
+      },
+      {
+        "clue": "img/memes/8-clue.jpeg",
+        "answer": "img/memes/8-answer.jpeg"
+      },
+      {
+        "clue": "img/memes/9-clue.jpeg",
+        "answer": "img/memes/9-answer.jpeg"
+      },
+      {
+        "clue": "img/memes/10-clue.jpeg",
+        "answer": "img/memes/10-answer.jpeg"
+      }
+    ]
+  },
+  {
+    "wagon": 6,
+    "type": "live",
+    "chapter": "На букву «П»"
+  },
+  {
+    "wagon": 7,
+    "type": "intuition",
+    "chapter": "Интуиция",
+    "text": "Где настоящая иконка сервиса?",
+    "rounds": [
+      {
+        "service": "Почта",
+        "image": "img/intuition/1.png",
+        "correct": "left"
+      },
+      {
+        "service": "Доски",
+        "image": "img/intuition/2.png",
+        "correct": "right"
+      },
+      {
+        "service": "Заметки",
+        "image": "img/intuition/3.png",
+        "correct": "left"
+      },
+      {
+        "service": "Телемост",
+        "image": "img/intuition/4.png",
+        "correct": "right"
+      },
+      {
+        "service": "Формы",
+        "image": "img/intuition/5.png",
+        "correct": "left"
+      },
+      {
+        "service": "Диск",
+        "image": "img/intuition/6.png",
+        "correct": "left"
+      },
+      {
+        "service": "Календарь",
+        "image": "img/intuition/7.png",
+        "correct": "both"
       }
     ]
   },

@@ -114,6 +114,15 @@
     if (['episode', 'final'].includes(data.screen) || (['team','task'].includes(s.screen) && !frame.game)) s.screen = 'story';
     if (data.games && typeof data.games === 'object' && !Array.isArray(data.games)) {
       s.games = data.games;
+      // Переносим сохранённые раунды вместе с играми.
+      if (s.games[7]?.type === 'survey') {
+        s.games[2] = s.games[7];
+        delete s.games[7];
+      }
+      if (s.games[6]?.type === 'meme') {
+        s.games[5] = s.games[6];
+        delete s.games[6];
+      }
     }
     if (s.screen === 'task' && data.timer && typeof data.timer.endsAt === 'number') {
       const ms = data.timer.endsAt - Date.now();
@@ -502,6 +511,18 @@
         <div class="options">${options}</div>
         ${g.revealed ? `<p class="verdict">${g.choice === round.correct ? 'Верно!' : 'Правильный ответ — ' + 'АБВГ'[round.correct] + '.'} ${round.note || ''}</p>` :
           `<button class="btn btn--small" data-action="reveal" ${g.choice === null ? 'disabled' : ''}>Проверить ответ</button>`}
+      </div>`;
+    }
+    if (type === 'intuition') {
+      const answer = {left:'Слева', right:'Справа', both:'Оба варианта верны'}[round.correct];
+      return `<div class="game intuition">
+        <div class="intuition__pair" data-answer="${g.revealed ? round.correct : ''}">
+          <img src="${round.image}" alt="${round.service} — два варианта иконки">
+        </div>
+        <div class="intuition__controls">
+          <strong aria-live="polite">${round.service}${g.revealed ? ' · ' + answer : ''}</strong>
+          <button class="btn btn--small" data-action="reveal">${g.revealed ? 'Скрыть ответ' : 'Показать ответ'}</button>
+        </div>
       </div>`;
     }
     if (type === 'meme') return `<div class="game">
