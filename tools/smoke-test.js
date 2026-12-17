@@ -40,10 +40,7 @@ const count = (page, sel) => page.locator(sel).count();
 async function click(page, action, wait) {
   await page.click('[data-action="' + action + '"]', { force: true });
   await page.waitForTimeout(wait === undefined ? 120 : wait);
-  if (action === 'wagon-done') {
-    eq('после вагона — сюжетная вставка', await screen(page), 'episode');
-    await page.keyboard.press('Space');
-  }
+
 }
 
 async function dealWith(browser, n) {
@@ -150,22 +147,101 @@ async function dealWith(browser, n) {
   const after = await page.locator('#teams').innerHTML();
   check('повторный вход не перемешивает', before === after);
 
+  await page.evaluate(() => {
+    const old = JSON.parse(localStorage.getItem('corp-train-v1'));
+    delete old.frame;
+    old.currentWagon = 1;
+    localStorage.setItem('corp-train-v1', JSON.stringify(old));
+  });
+  await page.reload();
+  eq('прежняя жеребьёвка сохранена', await page.locator('#teams').innerHTML(), before);
   await click(page, 'to-map');
   eq('карта поезда', await screen(page), 'map');
   eq('восемь вагонов', await count(page, '.wagon'), 8);
   eq('текущий вагон', await text(page, '.wagon--current .wagon__num'), '1');
 
-  console.log('\n== задание, вагон 1 (сто к одному) ==');
+  console.log('\n== кадры и задания ==');
+  const frame = async name => {
+    eq('кадр ' + name, await page.getAttribute('#land', 'src'), 'img/story/' + name + '.png');
+    await page.locator('#land').evaluate(img => img.decode());
+    await page.locator('.doors.opening').waitFor({state:'hidden'});
+    if (['luggage','cinema','press','show','parrot','fortune','horses','chest'].includes(name) &&
+        await screen(page) === 'story') {
+      eq('кнопка перед командой', await text(page, '.scene-next'), 'К испытанию →');
+      await click(page, 'to-team');
+      eq('отдельный экран команды', await screen(page), 'team');
+      eq('состав команды ' + name, await count(page, '.lineup__names button'), total / 8);
+    }
+  };
   await page.keyboard.press('Space');
-  await page.waitForTimeout(150);
-  eq('пробел с карты открывает вступление', await screen(page), 'story');
   await page.reload();
-  eq('F5 сохраняет вступление', await screen(page), 'story');
+  await frame('speech');
   await click(page, 'back');
-  eq('из вступления назад на карту', await screen(page), 'map');
+  eq('из головного вагона назад на карту', await screen(page), 'map');
   await click(page, 'to-story');
+  await page.locator('.doors.opening').waitFor({state:'hidden'});
+  await page.mouse.click(960, 540);
+  eq('оба ковбоя открывают вагон', await count(page, '.doors.opening use[href="#rider"]'), 2);
+  await frame('luggage');
+  await page.reload();
+  eq('после F5 остаётся команда', await screen(page), 'team');
+  const players = await page.locator('.lineup__names button').allTextContents();
+  await click(page, 'show-posters');
+  eq('первая листовка', await text(page, '#cardName'), players[0]);
+  await click(page, 'card-next');
+  eq('вторая листовка', await text(page, '#cardName'), players[1]);
+  await page.keyboard.press('ArrowLeft');
+  eq('назад по листовкам', await text(page, '#cardName'), players[0]);
+  await page.keyboard.press('Escape');
+  await page.locator('.lineup__names button').last().click();
+  eq('листовка по имени', await text(page, '#cardName'), players.at(-1));
+  await click(page, 'card-close');
+  await click(page, 'to-task');
+  eq('первая заставка', await text(page, '.view--title h2'), 'Где логика?');
   await page.keyboard.press('Space');
-  eq('пробел из вступления открывает задание', await screen(page), 'task');
+  await frame('tidy');
+  await click(page, 'next-frame');
+  await frame('cinema');
+  await click(page, 'to-task');
+  eq('вторая заставка', await text(page, '.view--title h2'), 'Интуиция');
+  await click(page, 'wagon-done');
+  await frame('press');
+  await click(page, 'to-task');
+  eq('восемь слотов в газете', await count(page, '.paper .slot'), 8);
+  await page.locator('[data-letter="А"]').click();
+  eq('промах по букве', await text(page, '.misses'), 'Промахов: 1');
+  await click(page, 'reveal');
+  eq('слово открыто', await page.locator('.word').textContent(), 'ЭВФЕМИЗМ');
+  for (const word of ['ИНТЕРЛИНЬЯЖ', 'ПЕДАНТ', 'АЛЬМАНАХ', 'ЛИТОТА']) {
+    await click(page, 'next-round');
+    await click(page, 'reveal');
+    eq('слово в заметке', (await page.locator('.slot').allTextContents()).join(''), word);
+  }
+  await click(page, 'wagon-done');
+  await frame('show');
+  await click(page, 'to-task');
+  await click(page, 'choose');
+  await click(page, 'reveal');
+  eq('верный вариант', await count(page, '.option.right'), 1);
+  await click(page, 'wagon-done');
+  for (const id of ['dining','chair']) {
+    await frame(id);
+    await click(page, 'next-frame');
+  }
+  eq('между креслом и попугаем нет дверей', await count(page, '.doors.opening'), 0);
+  await frame('parrot');
+  await click(page, 'to-task');
+  eq('попугай без игрового поля', await count(page, '.live .view--story'), 1);
+  await click(page, 'wagon-done');
+  await frame('hall');
+  await click(page, 'next-frame');
+  await frame('fortune');
+  await click(page, 'to-task');
+  await click(page, 'reveal');
+  eq('ответ на мем', await page.getAttribute('.meme','src'), 'img/memes/1-answer.jpeg');
+  await click(page, 'wagon-done');
+  await frame('horses');
+  await click(page, 'to-task');
   eq('шесть ячеек', await count(page, '.cell'), 6);
   check('текст задания выводится', (await text(page, '.task__text')).length > 20,
     await text(page, '.task__text'));
@@ -175,7 +251,7 @@ async function dealWith(browser, n) {
   await page.locator('.cell').first().click({ force: true });
   await page.waitForTimeout(80);
   check('ячейка открылась', (await count(page, '.cell--open')) === 1);
-  eq('очки посчитались', await text(page, '.score'), 'Очки: 34');
+  eq('число обращений', await text(page, '.score'), 'Обращений: 551 017');
   await click(page, 'miss');
   eq('промах посчитан', await text(page, '.misses'), 'Промахи: 1');
 
@@ -209,82 +285,41 @@ async function dealWith(browser, n) {
   eq('промахи пережили F5', await text(page, '.misses'), 'Промахи: 1');
 
   await click(page, 'wagon-done');
-  eq('после вставки — карта', await screen(page), 'map');
-  eq('вагон 1 пройден', await count(page, '.wagon--done'), 1);
-  eq('текущий стал 2', await text(page, '.wagon--current .wagon__num'), '2');
-
-  console.log('\n== вагон 2 (поле чудес) ==');
-  await click(page, 'to-story');
+  await frame('chest');
   await click(page, 'to-task');
-  eq('девять слотов слова', await count(page, '.slot'), 9);
-  await page.locator('[data-letter="А"]').click({ force: true });
-  await page.waitForTimeout(80);
-  eq('промах по букве', await text(page, '.misses'), 'Промахов: 1 из 3');
-  for (const l of ['Р', 'Е', 'В', 'О', 'Л', 'Ь']) {
-    await page.locator('[data-letter="' + l + '"]').click({ force: true });
-    await page.waitForTimeout(40);
+  await click(page, 'wagon-done');
+  await page.reload();
+  await frame('letter');
+  await page.keyboard.press('ArrowLeft');
+  await frame('chest');
+  await page.keyboard.press('ArrowRight');
+  for (const id of ['goat','station','farm','library']) {
+    await page.keyboard.press('Space');
+    await frame(id);
   }
-  const wonB = await page.locator('[data-action="wagon-done"]').getAttribute('class');
-  check('слово открыто — кнопка пульсирует', wonB.indexOf('btn--won') !== -1, wonB);
-  await click(page, 'wagon-done');
-  eq('вагон 2 пройден', await count(page, '.wagon--done'), 2);
-
-  console.log('\n== вагон 3 (порядок) ==');
-  await click(page, 'to-story');
-  await click(page, 'to-task');
-  eq('шесть карточек порядка', await count(page, '.ord'), 6);
-  await page.locator('.ord').nth(0).click({ force: true });
-  await page.waitForTimeout(60);
-  eq('карточка выделилась', await count(page, '.ord--sel'), 1);
-  await page.locator('.ord').nth(1).click({ force: true });
-  await page.waitForTimeout(60);
-  eq('выделение снялось', await count(page, '.ord--sel'), 0);
-  await click(page, 'order-check');
-  check('проверка покрасила карточки',
-    (await count(page, '.ord--ok')) + (await count(page, '.ord--bad')) === 6);
-  await click(page, 'wagon-done');
-  eq('вагон 3 пройден', await count(page, '.wagon--done'), 3);
-
-  console.log('\n== вагон 4 (счётчик) ==');
-  await click(page, 'to-story');
-  await click(page, 'to-task');
-  await click(page, 'counter-plus');
-  await click(page, 'counter-plus');
-  await click(page, 'counter-minus');
-  eq('счётчик считает', await text(page, '.scoreboard__num'), '1');
-  await click(page, 'wagon-done');
-  eq('вагон 4 пройден', await count(page, '.wagon--done'), 4);
-
-  console.log('\n== до финала ==');
-  for (let n = 5; n <= 8; n++) {
-    await click(page, 'to-story');
-    await click(page, 'to-task');
-    eq('открылось задание вагона ' + n, await text(page, '.task__no'), 'ВАГОН ' + n);
-    await click(page, 'wagon-done');
-  }
-  eq('после восьмого — финал', await screen(page), 'final');
-  check('заголовок финала', (await text(page, '.title')).indexOf('Поезд ограблен') === 0);
-  eq('подарков пока нет', await count(page, '.gift'), 0);
-  await click(page, 'next-gift');
-  eq('первый подарок', await count(page, '.gift'), 1);
   await page.keyboard.press('Space');
-  await page.waitForTimeout(120);
-  eq('пробел выдаёт следующий подарок', await count(page, '.gift'), 2);
+  await frame('library');
+  await page.keyboard.press('v');
+  await page.click('[data-stage="task"][data-frame="horses"]');
+  eq('просмотр сыгранного задания', await count(page, '.cell--open'), 1);
+  await page.keyboard.press('v');
+  await page.click('[data-command="resume"]');
+  await frame('library');
 
   console.log('\n== сброс ==');
-  await click(page, 'reset');
-  eq('подтверждение появилось', await count(page, '.modal:not(.hidden)'), 1);
-  await click(page, 'modal-cancel');
-  eq('отмена оставила в финале', await screen(page), 'final');
-  await click(page, 'reset');
-  await click(page, 'modal-ok');
+  await page.keyboard.press('v');
+  await page.click('[data-command="reset"]');
+  await page.click('[data-command="cancel"]');
+  await frame('library');
+  await page.click('[data-command="reset"]');
+  await page.click('[data-command="confirm"]');
   eq('сброс вернул на старт', await screen(page), 'start');
   const stored = await page.evaluate(() => {
     try { return JSON.parse(localStorage.getItem('corp-train-v1')); } catch (e) { return null; }
   });
   check('в хранилище чистый старт',
     !!stored && stored.screen === 'start' && stored.arrived.length === 0 &&
-    stored.teams === null && stored.currentWagon === 1 && stored.giftsOpened === 0,
+    stored.teams === null && stored.frame === 'speech' && Object.keys(stored.games).length === 0,
     stored);
 
   check('ошибок в консоли нет', errors.length === 0, errors.slice(0, 5));
@@ -327,7 +362,12 @@ async function dealWith(browser, n) {
     await click(p, 'to-map');
     await p.screenshot({ path: path.join(SHOTS, 'map-' + w + '.png') });
     await click(p, 'to-story');
+    await p.keyboard.press('v');
+    await p.click('[data-stage="team"][data-frame="press"]');
+    await p.screenshot({path:path.join(SHOTS, 'lineup-' + w + '.png'), animations:'disabled'});
     await click(p, 'to-task');
+    await click(p, 'next-round');
+    await click(p, 'reveal');
     const ofX3 = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     check(w + 'x' + h + ': нет прокрутки на задании', ofX3 <= 0, ofX3);
     await p.screenshot({ path: path.join(SHOTS, 'task-' + w + '.png') });

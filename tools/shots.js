@@ -20,8 +20,8 @@ const H = parseInt(process.argv[3], 10) || 1080;
   const tag = W + 'x' + H;
 
   async function shot(name) {
-    // Wait for the steam, sliding doors and opening titles to clear.
-    await page.waitForTimeout(name.includes('task') ? 2350 : 1350);
+    await page.locator('#land').evaluate(img => img.decode());
+    await page.waitForTimeout(name === 'parrot' ? 1500 : 1350);
     await page.screenshot({ path: path.join(SHOTS, tag + '-' + name + '.png') });
     console.log('  ' + tag + '-' + name + '.png');
   }
@@ -50,22 +50,34 @@ const H = parseInt(process.argv[3], 10) || 1080;
   await page.click('[data-action="to-map"]');
   await shot('4-map');
 
-  for (let n = 1; n <= 8; n++) {
-    await page.click('[data-action="to-story"]');
-    await shot('story-' + n);
-    await page.click('[data-action="to-task"]');
-    if (n === 1) {
-      await page.waitForTimeout(710);
-      await page.screenshot({ path: path.join(SHOTS, tag + '-cowboys.png') });
+  await page.click('[data-action="to-story"]');
+  while (await page.locator('.view--story').count()) {
+    const id = await page.getAttribute('body', 'data-frame');
+    if (id === 'luggage') {
+      await page.waitForTimeout(1120);
+      await page.screenshot({path:path.join(SHOTS, tag + '-doors.png')});
     }
-    if (n <= 4) await shot((4 + n) + '-task-' + 'abcd'[n-1]);
-    await page.click('[data-action="wagon-done"]');
-    await shot('episode-' + n);
+    await page.locator('.doors.opening').waitFor({state:'hidden'});
+    await shot(id);
+    if (!await page.locator('.scene-next').count()) break;
     await page.keyboard.press('Space');
+    if (await page.locator('.view--lineup').count()) {
+      if (id === 'luggage') {
+        await shot('lineup');
+        await page.click('[data-action="show-posters"]');
+        await shot('poster');
+        await page.click('[data-action="card-next"]');
+        await shot('poster-2');
+        await page.keyboard.press('Escape');
+      }
+      await page.click('[data-action="to-task"]');
+    }
+    if (await page.locator('[data-action="wagon-done"]').count()) {
+      await shot(id + '-task');
+      await page.click('[data-action="wagon-done"]');
+    }
   }
-  await page.click('[data-action="next-gift"]', { force: true });
-  await page.click('[data-action="next-gift"]', { force: true });
-  await shot('9-final');
-
+  await page.keyboard.press('v');
+  await shot('menu');
   await browser.close();
 })().catch(e => { console.error(e); process.exit(1); });

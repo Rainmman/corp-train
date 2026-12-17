@@ -75,13 +75,6 @@
   <div id="app">
     <header class="topbar" id="topbar">
       <button class="btn btn--ghost btn--back" id="backBtn" data-action="back">← Назад</button>
-      <div id="crew" class="hidden">
-        <button id="crewToggle" aria-controls="roster" aria-expanded="false"></button>
-        <aside id="roster" class="roster" aria-labelledby="rosterTitle">
-          <h2 id="rosterTitle"></h2>
-          <ul id="rosterNames"></ul>
-        </aside>
-      </div>
       <button id="hostBtn" aria-haspopup="dialog" aria-controls="host" title="Меню ведущего (М / V)">Ведущий</button>
     </header>
     <main class="screen" id="screen"></main>
@@ -101,7 +94,6 @@
       <button data-stage="race">Погоня</button>
       <button data-stage="checkin">Чек-ин</button>
       <button data-stage="draw">Жеребьёвка</button>
-      <button data-stage="final">Финал</button>
     </div>
     <div id="hostWagons"></div>
     <footer>
@@ -116,16 +108,19 @@
     </div>
   </dialog>
 
-  <div class="card hidden" id="card">
+  <div class="card hidden" id="card" role="dialog" aria-modal="true" aria-labelledby="cardName">
     <div class="card__box" data-action="noop">
       <div class="card__top">WANTED</div>
       <div class="card__name" id="cardName"></div>
       <img class="card__portrait hidden" id="cardPortrait" alt="">
       <p class="card__fact" id="cardFact"></p>
       <div class="card__reward">REWARD: $500 · DEAD OR ALIVE</div>
-      <div class="card__row">
+    </div>
+    <div class="card__row">
+        <button class="btn" data-action="card-prev" aria-label="Предыдущая листовка">←</button>
+        <span id="cardIndex" aria-live="polite"></span>
+        <button class="btn" data-action="card-next" aria-label="Следующая листовка">→</button>
         <button class="btn btn--primary" data-action="card-close">Закрыть</button>
-      </div>
     </div>
   </div>
 

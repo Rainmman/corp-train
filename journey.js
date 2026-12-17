@@ -56,6 +56,28 @@ const journey = (() => {
     </section>`;
   }
 
+  function lineup(n, names) {
+    const [name, ink] = gangs[n-1];
+    const buttons = names.map((person, index) => {
+      const button = document.createElement('button');
+      button.dataset.name = button.textContent = person;
+      button.dataset.action = 'person-card';
+      button.dataset.number = String(index + 1).padStart(2, '0');
+      return button.outerHTML;
+    }).join('');
+    return `<section class="view view--lineup" style="--ink:${ink}">
+      <article class="lineup">
+        <header>Вагон ${n} ${mark(n-1)} Банда ${n}</header>
+        <h2>${name}</h2>
+        <div class="lineup__names">${buttons || '<p>В этой банде нет игроков</p>'}</div>
+      </article>
+      <div class="row">
+        ${names.length ? '<button class="btn" data-action="show-posters">Показать листовки</button>' : ''}
+        <button class="btn btn--primary" data-action="to-task">К игре &nbsp; →</button>
+      </div>
+    </section>`;
+  }
+
   function coach([name, ink], i, n) {
     const done = i+1 < n;
     const active = i+1 === n;
@@ -72,7 +94,7 @@ const journey = (() => {
     </div>`;
   }
 
-  function route(n, chapter) {
+  function route(n, chapter, boarding) {
     const [name, ink] = gangs[n-1];
     // Паровоз слева. Нумерация идёт от хвоста, в порядке прохождения.
     const fromEngine = gangs.length - n;
@@ -80,8 +102,8 @@ const journey = (() => {
     const steps = gangs.map((g,i) => `<li class="${i+1<n ? 'past' : i+1===n ? 'present' : ''}" title="${g[0]}">${i+1}</li>`).join('');
     return `<section class="view view--map" style="--index:${fromEngine};--ink:${ink}">
       <div class="map__head">
-        <h2>${mark(n-1)}${name}</h2>
-        <p>Вагон ${n} · ${chapter}</p>
+        <h2>${boarding ? 'Банды в сборе' : mark(n-1) + name}</h2>
+        <p>${boarding ? 'Головной вагон' : 'Вагон ' + n + ' · ' + chapter}</p>
       </div>
       <div class="railway">
         <div class="track"></div>
@@ -91,12 +113,12 @@ const journey = (() => {
         </div>
       </div>
       <div class="map-controls">
-        <button class="btn" data-action="to-final">Итоги</button>
+        <button class="btn" data-action="to-final">К финалу</button>
         <ol aria-label="Вагоны">${steps}</ol>
-        <button class="btn btn--primary" data-action="to-story">К вагону</button>
+        <button class="btn btn--primary" data-action="to-story">${boarding ? 'В головной вагон' : 'К вагону'}</button>
       </div>
     </section>`;
   }
 
-  return { table, route };
+  return { table, route, lineup };
 })();
