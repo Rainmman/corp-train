@@ -68,6 +68,7 @@
   }
 
   let state = initialState();
+  let ride = null;
   const currentFrame = () => findFrame(state.frame);
   const currentWagon = () => currentFrame().wagon || 1;
   // Несохраняемое состояние интерфейса.
@@ -79,7 +80,8 @@
   function save() {
     if (liveGame) return;
     try {
-      localStorage.setItem(KEY, JSON.stringify(Object.assign({ v: VERSION }, state)));
+      // После перезагрузки сразу показываем кадр назначения.
+      localStorage.setItem(KEY, JSON.stringify({ v: VERSION, ...state, screen: ride ? 'story' : state.screen }));
     } catch (e) { /* приватный режим — играем без сохранения */ }
   }
 
@@ -240,14 +242,40 @@
     }
   });
 
+  function motionEnabled() {
+    return !document.body.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
   function enterWagon() {
-    if (document.body.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!motionEnabled()) return;
     doors.classList.add('opening');
+  }
+
+  function travelToWagon() {
+    ride = {};
+    go('map');
+    const train = $('.train');
+    train.onanimationend = e => {
+      if (e.target === train && e.animationName === 'follow') {
+        ride.pause = setTimeout(() => arrive(true), 1000);
+      }
+    };
+    train.onanimationcancel = e => {
+      if (e.target === train && e.animationName === 'follow') arrive(false);
+    };
+  }
+
+  function arrive(openDoors) {
+    if (!ride) return;
+    clearTimeout(ride.pause);
+    ride = null;
+    go('story');
+    if (openDoors) enterWagon();
   }
 
   function renderTopbar() {
     const backable = ['checkin', 'draw', 'map', 'story', 'team', 'task'].indexOf(state.screen) !== -1;
-    $('#backBtn').classList.toggle('hidden', !backable);
+    $('#backBtn').classList.toggle('hidden', !backable || !!ride);
   }
 
   function render(jump = false) {
@@ -434,7 +462,7 @@
 
   function viewMap() {
     const n = currentWagon();
-    return journey.route(n, taskForWagon(n).chapter, state.frame === 'speech');
+    return journey.route(n, taskForWagon(n).chapter, state.frame === 'speech', !!ride);
   }
 
   // Без таймера показа. Кадры меняет только ведущая.
@@ -457,6 +485,7 @@
     const entering = delta > 0 && (next.wagon ? next.wagon !== currentFrame().wagon :
       ['dining', 'goat'].includes(next.id));
     state.frame = next.id;
+    if (entering && next.wagon > 1 && motionEnabled()) return travelToWagon();
     go(delta < 0 && next.game ? 'task' : 'story');
     if (entering) enterWagon();
   }
@@ -677,6 +706,7 @@
 
   function openHost() {
     if (host.open || pendingConfirm || !$('#card').classList.contains('hidden')) return;
+    if (ride) arrive(false);
     openedAt = Date.now();
     finishOpening();
     const stage = race ? 'race' : state.screen;
@@ -927,6 +957,10 @@
         go('map');
         break;
 
+      case 'skip-ride':
+        arrive(false);
+        break;
+
       case 'to-story':
         go('story');
         enterWagon();
@@ -1081,7 +1115,16 @@
       }
       return;
     }
-    if (doors.classList.contains('opening')) return;
+    if (ride || doors.classList.contains('opening')) {
+      if (e.code === 'Space' || e.key === ' ') {
+        e.preventDefault();
+        if (!e.repeat) {
+          if (ride) arrive(false);
+          else { finishOpening(); showControls(); }
+        }
+      }
+      return;
+    }
     if (e.key === ' ' && t.matches('button:focus-visible') &&
         (state.screen === 'team' || t.closest('.organizers'))) return;
     if (e.key === ' ' || e.code === 'Space') {

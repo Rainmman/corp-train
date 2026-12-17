@@ -94,7 +94,7 @@ const journey = (() => {
     </div>`;
   }
 
-  function route(n, chapter, boarding) {
+  function route(n, chapter, boarding, traveling) {
     const [name, ink] = gangs[n-1];
     // Нумерация идёт от хвоста к паровозу. CSS разворачивает весь состав.
     const fromEngine = gangs.length - n;
@@ -113,9 +113,10 @@ const journey = (() => {
         </div>
       </div>
       <div class="map-controls">
-        <button class="btn" data-action="to-final">К финалу</button>
+        ${traveling ? '<span></span>' : '<button class="btn" data-action="to-final">К финалу</button>'}
         <ol aria-label="Вагоны">${steps}</ol>
-        <button class="btn btn--primary" data-action="to-story">${boarding ? 'В головной вагон' : 'К вагону'}</button>
+        ${traveling ? '<button class="btn" data-action="skip-ride">Пропустить · пробел</button>' :
+          `<button class="btn btn--primary" data-action="to-story">${boarding ? 'В головной вагон' : 'К вагону'}</button>`}
       </div>
     </section>`;
   }

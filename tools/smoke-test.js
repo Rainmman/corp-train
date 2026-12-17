@@ -165,6 +165,7 @@ async function dealWith(browser, n) {
 
   console.log('\n== кадры и задания ==');
   const frame = async name => {
+    await page.locator('[data-action="skip-ride"]').waitFor({state:'hidden'});
     eq('кадр ' + name, await page.getAttribute('#land', 'src'), 'img/story/' + name + '.png');
     await page.locator('#land').evaluate(img => img.decode());
     await page.locator('.doors.opening').waitFor({state:'hidden'});
@@ -205,6 +206,9 @@ async function dealWith(browser, n) {
   await page.keyboard.press('Space');
   await frame('tidy');
   await click(page, 'next-frame');
+  eq('поезд переходит ко второму вагону', await text(page, '.wagon--current .wagon__num'), '2');
+  await page.keyboard.press('Space');
+  eq('пробел пропускает поезд и двери', await count(page, '.doors.opening'), 0);
   await frame('horses');
   await click(page, 'to-task');
   eq('шесть ячеек', await count(page, '.cell'), 6);
