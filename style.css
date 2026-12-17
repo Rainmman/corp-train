@@ -726,6 +726,7 @@ body[data-screen="task"] .veil{
 .view--task .btn--small{font-size:min(1.4vw,2.5vh);align-self:center}
 .task__bar{align-items:center;font-size:1.4vw;color:var(--glow)}
 .task__bar .btn--primary{margin-left:auto}
+[data-kind=meme] .task__text{align-self:center;text-align:center}
 .meme{width:100%;flex:1;min-height:0;object-fit:contain}
 .options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));flex:1;gap:1vw}
 .option{border:2px solid var(--frame);border-radius:14px;background:linear-gradient(#392919,#1e130c);color:var(--text);font:600 1.85vw var(--font-ui);cursor:pointer}
