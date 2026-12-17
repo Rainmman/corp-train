@@ -149,6 +149,9 @@ async function dealWith(browser, n) {
 
   await page.evaluate(() => {
     const old = JSON.parse(localStorage.getItem('corp-train-v1'));
+    // Участники, которых исключили после жеребьёвки, не должны вернуться из сохранения.
+    old.arrived.push('Бывший участник');
+    old.teams[0].push('Бывший участник');
     delete old.frame;
     old.currentWagon = 1;
     localStorage.setItem('corp-train-v1', JSON.stringify(old));
@@ -170,7 +173,8 @@ async function dealWith(browser, n) {
       eq('кнопка перед командой', await text(page, '.scene-next'), 'К испытанию →');
       await click(page, 'to-team');
       eq('отдельный экран команды', await screen(page), 'team');
-      eq('состав команды ' + name, await count(page, '.lineup__names button'), total / 8);
+      const wagon = await page.evaluate(() => FRAMES.find(f => f.id === document.body.dataset.frame).wagon);
+      eq('состав команды ' + name, await count(page, '.lineup__names button'), sizesAll[wagon - 1]);
     }
   };
   await page.keyboard.press('Space');
