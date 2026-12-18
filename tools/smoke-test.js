@@ -157,6 +157,13 @@ async function dealWith(browser, n) {
   eq('текущий вагон', await text(page, '.wagon--current .wagon__num'), '1');
 
   console.log('\n== кадры и задания ==');
+  const finishTask = async () => {
+    const background = await page.getAttribute('#land', 'src');
+    await click(page, 'wagon-done');
+    eq('пауза для ведущего', await screen(page), 'afterTask');
+    eq('остался фон задания', await page.getAttribute('#land', 'src'), background);
+    await click(page, 'next-frame');
+  };
   const frame = async name => {
     await page.locator('[data-action="skip-ride"]').waitFor({state:'hidden'});
     eq('кадр ' + name, await page.getAttribute('#land', 'src'), 'img/story/' + name + '.png');
@@ -200,7 +207,7 @@ async function dealWith(browser, n) {
   eq('ответ на первую картинку', await text(page, '.logic-question'), 'Агент');
   await click(page, 'next-round');
   eq('следующая картинка без ответа', await text(page, '[data-action="reveal"]'), 'Показать ответ');
-  await click(page, 'wagon-done');
+  await finishTask();
   await frame('tidy');
   await click(page, 'next-frame');
   eq('номер без названия задания', await text(page, '.map__head p'), 'Вагон 2');
@@ -263,7 +270,7 @@ async function dealWith(browser, n) {
   await click(page, 'previous-round');
   eq('возврат к основным', await text(page, '.task__bar > span'), '3 из 3');
 
-  await click(page, 'wagon-done');
+  await finishTask();
   await frame('press');
   await click(page, 'to-task');
   eq('восемь слотов в газете', await count(page, '.paper .slot'), 8);
@@ -276,13 +283,13 @@ async function dealWith(browser, n) {
     await click(page, 'reveal');
     eq('слово в заметке', (await page.locator('.slot').allTextContents()).join(''), word);
   }
-  await click(page, 'wagon-done');
+  await finishTask();
   await frame('show');
   await click(page, 'to-task');
   await click(page, 'choose');
   await click(page, 'reveal');
   eq('верный вариант', await count(page, '.option.right'), 1);
-  await click(page, 'wagon-done');
+  await finishTask();
   await frame('dining');
   await click(page, 'next-frame');
   await frame('hall');
@@ -291,14 +298,14 @@ async function dealWith(browser, n) {
   await click(page, 'to-task');
   await click(page, 'reveal');
   eq('ответ на мем', await page.getAttribute('.meme','src'), 'img/memes/1-answer.jpeg');
-  await click(page, 'wagon-done');
+  await finishTask();
   await frame('chair');
   await click(page, 'next-frame');
   eq('между креслом и попугаем нет дверей', await count(page, '.doors.opening'), 0);
   await frame('parrot');
   await click(page, 'to-task');
   eq('попугай без игрового поля', await count(page, '.live .view--story'), 1);
-  await click(page, 'wagon-done');
+  await finishTask();
   await frame('cinema');
   await click(page, 'to-task');
   for (const answer of ['left','right','left','right','left','left','both']) {
@@ -310,10 +317,10 @@ async function dealWith(browser, n) {
   }
   await click(page, 'reveal');
   eq('ответ снова скрыт', await page.getAttribute('.intuition__pair','data-answer'), '');
-  await click(page, 'wagon-done');
+  await finishTask();
   await frame('chest');
   await click(page, 'to-task');
-  await click(page, 'wagon-done');
+  await finishTask();
   await page.reload();
   await frame('letter');
   await page.keyboard.press('ArrowLeft');

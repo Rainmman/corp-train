@@ -84,7 +84,7 @@
     const s = initialState();
     if (!data || typeof data !== 'object') return s;
 
-    const screens = ['start', 'checkin', 'draw', 'map', 'story', 'team', 'task'];
+    const screens = ['start', 'checkin', 'draw', 'map', 'story', 'team', 'task', 'afterTask'];
     if (screens.indexOf(data.screen) !== -1) s.screen = data.screen;
 
     function restoreNames(names) {
@@ -118,7 +118,7 @@
       frame ??= firstFrame(n) || FRAMES[0];
     }
     s.frame = frame.id;
-    if (['episode', 'final'].includes(data.screen) || (['team','task'].includes(s.screen) && !frame.game)) s.screen = 'story';
+    if (['episode', 'final'].includes(data.screen) || (['team','task','afterTask'].includes(s.screen) && !frame.game)) s.screen = 'story';
     if (data.games && typeof data.games === 'object' && !Array.isArray(data.games)) {
       s.games = data.games;
       // Переносим сохранённые раунды вместе с играми.
@@ -202,6 +202,7 @@
       case 'map': return currentWagon() < 5 ? 'img/pass.webp' : 'img/midnight.webp';
       case 'story':
       case 'team':
+      case 'afterTask':
       case 'task': return frameImage(currentFrame());
       default: return 'img/start.jpg';
     }
@@ -210,7 +211,7 @@
   function renderBg(previous) {
     $('#chair')?.remove();
     const src = bgSource();
-    const scene = {start:0, checkin:'saloon', draw:'saloon', map:'pass', story:'picture', team:'picture', task:'picture'};
+    const scene = {start:0, checkin:'saloon', draw:'saloon', map:'pass', story:'picture', team:'picture', task:'picture', afterTask:'picture'};
     $('#bg').style.backgroundImage = FALLBACK_BG;
     const winter = state.screen === 'start' ? 'ridge' : null;
     if (state.screen === 'map') {
@@ -315,7 +316,7 @@
   });
 
   function renderTopbar() {
-    const backable = ['checkin', 'draw', 'map', 'story', 'team', 'task'].indexOf(state.screen) !== -1;
+    const backable = ['checkin', 'draw', 'map', 'story', 'team', 'task', 'afterTask'].indexOf(state.screen) !== -1;
     $('#backBtn').classList.toggle('hidden', !backable || !!ride);
     crew.hidden = state.screen !== 'task';
     showCrew(false);
@@ -357,6 +358,7 @@
       case 'checkin': html = viewCheckin(); break;
       case 'draw': html = viewDraw(); break;
       case 'map': html = viewMap(); break;
+      case 'afterTask':
       case 'story': html = viewStory(); break;
       case 'team': html = journey.lineup(currentWagon(), teamNames()); break;
       case 'task': html = viewTask(); break;
@@ -375,7 +377,7 @@
           if (photo) new Image().src = photo;
         }
       }
-      if (['map', 'story'].includes(state.screen)) {
+      if (['map', 'story', 'afterTask'].includes(state.screen)) {
         const next = state.screen === 'map' ? currentFrame() : FRAMES[FRAMES.indexOf(currentFrame()) + 1];
         if (next) new Image().src = frameImage(next);
         for (const name of next?.organizers || []) new Image().src = organizerPoster(name);
@@ -467,22 +469,24 @@
       ['dining', 'goat'].includes(next.id));
     state.frame = next.id;
     if (entering && next.wagon > 1 && motionEnabled()) return travelToWagon();
-    go(delta < 0 && next.game ? 'task' : 'story');
+    go(delta < 0 && next.game ? 'afterTask' : 'story');
     if (entering) enterWagon();
   }
 
   function viewStory() {
     const frame = currentFrame();
     const next = FRAMES[FRAMES.indexOf(frame) + 1];
-    const label = frame.game ? 'К испытанию' :
-      next?.wagon && frame.wagon !== next.wagon ? 'В следующий вагон' : 'Дальше';
+    const beforeTask = frame.game && state.screen !== 'afterTask';
+    const label = beforeTask ? 'К испытанию' :
+      frame.id === 'chest' ? 'Открыть ларец' :
+      next?.id === 'dining' || (next?.wagon && frame.wagon !== next.wagon) ? 'В следующий вагон' : 'Дальше';
     const title = frame.id === 'curtain' ? 'С Новым годом, дорогая редакция Яндекс 360 💖' : frame.label;
     return '<section class="view view--story" aria-label="' + title + '">' +
       (frame.organizers ? '<div class="organizers">' + frame.organizers.map(name =>
         `<button data-action="person-card" data-name="${name}" aria-haspopup="dialog">
           <img src="${organizerPoster(name)}" alt="${name}">
         </button>`).join('') + '</div>' : '') +
-      (next ? '<button class="btn scene-next" data-action="' + (frame.game ? 'to-team' : 'next-frame') +
+      (next ? '<button class="btn scene-next" data-action="' + (beforeTask ? 'to-team' : 'next-frame') +
         '">' + label + ' &nbsp; →</button>' : '') + '</section>';
   }
 
@@ -493,7 +497,7 @@
     // Попугай и загадка проходят вне сайта. Оставляем иллюстрацию без игрового поля.
     if (task.type === 'live') return `
       <section class="view view--story" aria-label="${task.chapter}">
-        <button class="btn scene-next" data-action="wagon-done">${task.wagon === 8 ? 'Открыть ларец' : 'В следующий вагон'} &nbsp; →</button>
+        <button class="btn scene-next" data-action="wagon-done">Пройдено</button>
       </section>`;
     const { game, round, g } = gameState(task);
     const logic = task.type === 'logic';
@@ -950,8 +954,11 @@
         if (currentFrame().game) go('task');
         break;
 
-      case 'next-frame':
       case 'wagon-done':
+        go('afterTask');
+        break;
+
+      case 'next-frame':
         moveFrame(1);
         break;
 
@@ -998,7 +1005,7 @@
 
       case 'back': {
         if (state.screen === 'story') return moveFrame(-1);
-        const backTo = { checkin: 'start', draw: 'checkin', map: 'draw', team: 'story', task: 'team' }[state.screen];
+        const backTo = { checkin: 'start', draw: 'checkin', map: 'draw', afterTask: 'task', team: 'story', task: 'team' }[state.screen];
         if (backTo) go(backTo);
         break;
       }
@@ -1050,6 +1057,7 @@
       draw: '[data-action="to-map"]',
       map: '[data-action="to-story"]',
       story: '.scene-next',
+      afterTask: '.scene-next',
       team: '[data-action="to-task"]',
       task: '.scene-next' // Не пропускаем игровые раунды.
     }[state.screen];

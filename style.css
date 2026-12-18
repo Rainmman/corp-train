@@ -536,11 +536,11 @@ h1,h2,h3{margin:0;font-family:var(--font-title);font-weight:700;line-height:1.1}
   to{transform:rotate(4deg)}
 }
 /* Фон заполняет окно без растяжения. Управление исчезает в покое. */
-:is([data-screen=story],[data-screen=team],[data-screen=task]) #near,
-:is([data-screen=story],[data-screen=team],[data-screen=task]) #weather,
-[data-screen=story] .veil,body.live[data-screen=task] .veil{display:none}
-:is([data-screen=story],[data-screen=team],[data-screen=task]) .bg{width:100vw;height:100vh}
-:is([data-screen=story],[data-screen=team],[data-screen=task]) #camera img{object-fit:contain}
+:is([data-screen=story],[data-screen=afterTask],[data-screen=team],[data-screen=task]) #near,
+:is([data-screen=story],[data-screen=afterTask],[data-screen=team],[data-screen=task]) #weather,
+:is([data-screen=story],[data-screen=afterTask]) .veil,body.live[data-screen=task] .veil{display:none}
+:is([data-screen=story],[data-screen=afterTask],[data-screen=team],[data-screen=task]) .bg{width:100vw;height:100vh}
+:is([data-screen=story],[data-screen=afterTask],[data-screen=team],[data-screen=task]) #camera img{object-fit:contain}
 .organizers{
   position:absolute;left:50%;top:calc(50% + min(5.5vw,9.78vh));transform:translate(-50%,-50%);
   display:flex;gap:min(1.6vw,2.84vh);pointer-events:none

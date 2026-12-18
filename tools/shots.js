@@ -74,6 +74,7 @@ const H = parseInt(process.argv[3], 10) || 1080;
     if (await page.locator('[data-action="wagon-done"]').count()) {
       await shot(id + '-task');
       await page.click('[data-action="wagon-done"]');
+      await page.click('[data-action="next-frame"]');
     }
   }
   await page.keyboard.press('v');
