@@ -565,14 +565,6 @@ h1,h2,h3{margin:0;font-family:var(--font-title);font-weight:700;line-height:1.1}
 :is([data-screen=story],.live) :is(.topbar,.scene-next){transition:opacity .35s}
 :is([data-screen=story],.live).idle :is(.topbar,.scene-next):not(:has(:focus-visible)):not(:focus-visible){opacity:0}
 :is([data-screen=story],.live).idle #screen{cursor:none}
-.view--title{align-items:center;justify-content:center;padding-bottom:8vh}
-.view--title h2{
-  font:bold min(8vw,14vh)/1.2 Georgia,serif;color:#ffe7ad;text-shadow:0 .04em #531d08,0 .08em .23em #130704;
-  border-block:4px double #ffd484;padding:.12em .48em .21em;
-  background:linear-gradient(90deg,transparent,#210e08ca 20% 80%,transparent)
-}
-.view--title .scene-next{position:absolute;bottom:2.2vh;right:3vw}
-body[data-screen=task].splash .veil{background:radial-gradient(ellipse,#16070080,#13060040 65%,#100501ad)}
 #hostBtn{
   margin-left:auto;background:#190e09bf;color:#ffe6ab;border:1px solid #c69251;
   border-radius:2em;height:2.65em;padding:0 1em;cursor:pointer;font:600 clamp(14px,1vw,21px) Arial,sans-serif

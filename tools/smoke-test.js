@@ -202,8 +202,7 @@ async function dealWith(browser, n) {
   eq('листовка по имени', await text(page, '#cardName'), players.at(-1));
   await click(page, 'card-close');
   await click(page, 'to-task');
-  eq('первая заставка', await text(page, '.view--title h2'), 'Где логика?');
-  await page.keyboard.press('Space');
+  eq('сразу открывается первое задание', await text(page, '.logic-question'), 'Какое слово или выражение зашифровано на картинке?');
   await click(page, 'reveal');
   eq('ответ на первую картинку', await text(page, '.logic-question'), 'Агент');
   await click(page, 'next-round');
@@ -211,6 +210,7 @@ async function dealWith(browser, n) {
   await click(page, 'wagon-done');
   await frame('tidy');
   await click(page, 'next-frame');
+  eq('номер без названия задания', await text(page, '.map__head p'), 'Вагон 2');
   eq('поезд переходит ко второму вагону', await text(page, '.wagon--current .wagon__num'), '2');
   await page.keyboard.press('Space');
   eq('пробел пропускает поезд и двери', await count(page, '.doors.opening'), 0);
@@ -257,6 +257,18 @@ async function dealWith(browser, n) {
   eq('F5 на задании оставляет на задании', await screen(page), 'task');
   eq('прогресс игры пережил F5', await count(page, '.cell--open'), 1);
   eq('промахи пережили F5', await text(page, '.misses'), 'Промахи: 1');
+  await click(page, 'next-round');
+  await click(page, 'next-round');
+  eq('три основных вопроса', await text(page, '.task__bar > span'), '3 из 3');
+  eq('переход к дополнительным', await text(page, '[data-action="next-round"]'), 'К дополнительным →');
+  for (const [i, product] of ['Почты', 'Телемоста'].entries()) {
+    await click(page, 'next-round');
+    eq('счётчик дополнительных', await text(page, '.task__bar > span'), `Дополнительный ${i + 1} из 2`);
+    check('вопрос про поддержку ' + product, (await text(page, '.game__q')).includes(product));
+  }
+  await click(page, 'previous-round');
+  await click(page, 'previous-round');
+  eq('возврат к основным', await text(page, '.task__bar > span'), '3 из 3');
 
   await click(page, 'wagon-done');
   await frame('press');
@@ -322,6 +334,9 @@ async function dealWith(browser, n) {
   await frame('curtain');
   await page.keyboard.press('v');
   await page.click('[data-stage="task"][data-frame="horses"]');
+  eq('просмотр с последнего сыгранного вопроса', await text(page, '.task__bar > span'), '3 из 3');
+  await click(page, 'previous-round');
+  await click(page, 'previous-round');
   eq('просмотр сыгранного задания', await count(page, '.cell--open'), 1);
   await page.keyboard.press('v');
   await page.click('[data-command="resume"]');

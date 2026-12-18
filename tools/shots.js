@@ -72,7 +72,6 @@ const H = parseInt(process.argv[3], 10) || 1080;
       }
       await page.click('[data-action="to-task"]');
     }
-    if (await page.locator('[data-action="start-logic"]').count()) await page.click('[data-action="start-logic"]');
     if (await page.locator('[data-action="wagon-done"]').count()) {
       await shot(id + '-task');
       await page.click('[data-action="wagon-done"]');

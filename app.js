@@ -330,7 +330,6 @@
     const previous = jump ? null : document.body.dataset.screen;
     document.body.dataset.screen = state.screen;
     const taskType = state.screen === 'task' && taskForWagon(currentWagon()).type;
-    document.body.classList.toggle('splash', taskType === 'logic' && !state.games[currentWagon()]?.started);
     document.body.classList.toggle('live', taskType === 'live');
     const changed = previous !== state.screen || document.body.dataset.frame !== state.frame;
     if (changed) {
@@ -510,7 +509,7 @@
 
   function viewMap() {
     const n = currentWagon();
-    return journey.route(n, taskForWagon(n).chapter, state.frame === 'speech', !!ride);
+    return journey.route(n, state.frame === 'speech', !!ride);
   }
 
   // Без таймера показа. Кадры меняет только ведущая.
@@ -564,23 +563,21 @@
       </section>`;
     const { game, round, g } = gameState(task);
     const logic = task.type === 'logic';
-    if (logic && !game.started) {
-      new Image().src = round.image;
-      return `
-      <section class="view view--title">
-        <h2>${task.chapter}</h2>
-        <button class="btn scene-next" data-action="start-logic">Показать задание &nbsp; →</button>
-      </section>`;
-    }
     if (logic && task.rounds[game.index + 1]) new Image().src = task.rounds[game.index + 1].image;
     const n = game.index + 1;
     const total = task.rounds.length;
-    const reserve = task.type === 'word' && n > 3;
-    const count = task.type === 'word' ? (reserve ? 'Запасное ' + (n - 3) + ' из 2' : n + ' из 3') : n + ' из ' + total;
+    const mainCount = task.type === 'survey' ? total - 2 : task.type === 'word' ? 3 : total;
+    const extra = task.type === 'survey' ? 'Дополнительный' : 'Запасное';
+    const count = n > mainCount
+      ? `${extra} ${n - mainCount} из ${total - mainCount}`
+      : `${n} из ${mainCount}`;
+    const nextLabel = n === mainCount && mainCount < total
+      ? (task.type === 'survey' ? 'К дополнительным' : 'К запасным')
+      : 'Дальше';
     const nav = total > 1 ? `
       <button class="btn btn--small" data-action="previous-round" ${n === 1 ? 'disabled' : ''}>← Предыдущее</button>
       <span>${count}</span>
-      <button class="btn btn--small" data-action="next-round" ${n === total ? 'disabled' : ''}>${task.type === 'word' && n === 3 ? 'К запасным' : 'Дальше'} →</button>` : '';
+      <button class="btn btn--small" data-action="next-round" ${n === total ? 'disabled' : ''}>${nextLabel} →</button>` : '';
     return `<section class="view view--task" data-kind="${task.type}">
       ${logic ? `<h2 class="logic-question" aria-live="polite">${g.revealed ? round.answer : task.text}</h2>` :
         `<h2 class="task__no">Вагон ${task.wagon}</h2>
@@ -1054,11 +1051,6 @@
 
       case 'modal-cancel':
         closeConfirm();
-        break;
-
-      case 'start-logic':
-        cur.game.started = true;
-        render();
         break;
 
       case 'previous-round':
