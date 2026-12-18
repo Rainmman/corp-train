@@ -236,6 +236,7 @@
 
   const teamNames = () => state.teams?.[currentWagon() - 1] || [];
   const doors = $('.doors');
+  let startTimer = null;
   const whistle = new Audio('audio/whistle.mp3');
   const doorSound = new Audio('audio/doors.mp3');
   function playSound(sound) {
@@ -691,8 +692,10 @@
     hostRow('Финал', FRAMES.slice(FRAMES.indexOf(findFrame('goat'))));
 
   function openHost() {
-    whistle.pause();
     if (host.open || pendingConfirm || !$('#card').classList.contains('hidden')) return;
+    clearTimeout(startTimer);
+    startTimer = null;
+    whistle.pause();
     showCrew(false);
     if (ride) arrive(false);
     openedAt = Date.now();
@@ -865,8 +868,13 @@
 
   function handleAction(action, el) {
     if (action === 'start') {
+      if (startTimer !== null) return;
       playSound(whistle);
-      return go('checkin');
+      startTimer = setTimeout(() => {
+        startTimer = null;
+        go('checkin');
+      }, 2000);
+      return;
     }
     // Игры привязаны к текущему вагону.
     const cur = currentGame();

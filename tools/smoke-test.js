@@ -72,7 +72,10 @@ async function dealWith(browser, n) {
 
   eq('стартовый экран', await screen(page), 'start');
   eq('заголовок', await text(page, '.title'), 'Новое дело банды Отчаянных тексторезов');
-  await click(page, 'start');
+  await click(page, 'start', 1500);
+  eq('во время гудка остаёмся на старте', await screen(page), 'start');
+  await page.keyboard.press('Space');
+  await page.waitForSelector('.view--checkin', { timeout: 1500 });
   eq('зелёный стол при отметке участников', await page.getAttribute('#land', 'src'), 'img/saloon.webp');
   eq('перешли в чек-ин', await screen(page), 'checkin');
   const total = await count(page, '.person');
@@ -375,6 +378,8 @@ async function dealWith(browser, n) {
     const s = await open(browser, w, h);
     const p = s.page;
     await click(p, 'start');
+    await p.waitForSelector('.view--checkin');
+    await p.waitForTimeout(1000);
     const overflowX = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     check(w + 'x' + h + ': нет горизонтальной прокрутки в чек-ине', overflowX <= 0, overflowX);
     await p.screenshot({ path: path.join(SHOTS, 'checkin-' + w + '.png') });

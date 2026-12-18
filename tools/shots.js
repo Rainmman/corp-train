@@ -31,6 +31,7 @@ const H = parseInt(process.argv[3], 10) || 1080;
   await shot('1-start');
 
   await page.click('[data-action="start"]');
+  await page.waitForSelector('.view--checkin');
   await shot('2-checkin');
 
   for (let i = 0; i < 17; i++) await page.locator('.person').nth(i).click({ force: true });
