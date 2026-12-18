@@ -246,57 +246,104 @@
     chair: 'show', parrot: 'show', cinema: 'cinema', chest: 'chest', letter: 'chest',
     goat: 'jazz', station: 'jazz', farm: 'jazz', library: 'jazz', credits: 'jazz', curtain: 'jazz'
   };
-  const music = $('#backgroundMusic');
+  const players = new Map();
+  let currentMusic = null;
+  let fadeTimer;
+  let muted = false;
   const volume = $('#musicVolume');
   const mute = $('#musicMute');
   const musicKey = 'corp-train-music';
   try {
     const saved = JSON.parse(localStorage.getItem(musicKey));
     if (Number.isFinite(saved?.volume)) volume.value = saved.volume;
-    music.muted = saved?.muted === true;
+    muted = saved?.muted === true;
   } catch {}
 
+  function applyVolume() {
+    for (const player of players.values()) {
+      player.audio.volume = volume.valueAsNumber / 100 * Math.sqrt(player.power);
+      player.audio.muted = muted;
+    }
+  }
+
   function updateMusic() {
-    music.volume = volume.valueAsNumber / 100;
-    const silent = music.muted || !music.volume;
+    applyVolume();
+    const silent = muted || !volume.valueAsNumber;
     $('#music').classList.toggle('silent', silent);
     mute.title = silent ? 'Включить музыку' : 'Выключить музыку';
     mute.setAttribute('aria-label', mute.title);
     volume.title = 'Громкость музыки — ' + volume.value + '%';
     try {
-      localStorage.setItem(musicKey, JSON.stringify({volume: volume.valueAsNumber, muted: music.muted}));
+      localStorage.setItem(musicKey, JSON.stringify({volume: volume.valueAsNumber, muted}));
     } catch {}
   }
   volume.oninput = () => {
-    music.muted = false;
+    muted = false;
     updateMusic();
     resumeMusic();
   };
   volume.onpointerup = () => volume.blur();
   mute.onclick = event => {
     if (event.detail) mute.blur();
-    if (!music.volume) {
+    if (!volume.valueAsNumber) {
       volume.value = 20;
-      music.muted = false;
-    } else music.muted = !music.muted;
+      muted = false;
+    } else muted = !muted;
     updateMusic();
   };
   updateMusic();
 
+  // При быстром переходе продолжаем с текущей громкости каждого трека.
+  function fadeMusic(target) {
+    clearInterval(fadeTimer);
+    const start = performance.now();
+    for (const player of players.values()) player.from = player.power;
+    fadeTimer = setInterval(() => {
+      const progress = Math.min(1, (performance.now() - start) / 2000);
+      // Суммарная мощность при смене двух тем остаётся постоянной.
+      const mix = (1 - Math.cos(Math.PI * progress)) / 2;
+      for (const [track, player] of players) {
+        player.power = player.from * (1 - mix) + (player === target ? mix : 0);
+        if (progress === 1 && player !== target) {
+          player.audio.pause();
+          player.audio.remove();
+          players.delete(track);
+        }
+      }
+      applyVolume();
+      if (progress === 1) clearInterval(fadeTimer);
+    }, 25);
+  }
+
   function syncMusic() {
-    const track = ['story', 'team', 'task', 'afterTask'].includes(state.screen) && tracks[state.frame];
-    if (!track) {
-      music.pause();
-      music.removeAttribute('src');
-      return;
+    const track = ['map', 'story', 'team', 'task', 'afterTask'].includes(state.screen) && tracks[state.frame];
+    if (track && !players.has(track)) {
+      const audio = new Audio('audio/' + track + '.mp3?v=2');
+      audio.loop = true;
+      $('#music').append(audio);
+      players.set(track, {audio, power: 0});
+      applyVolume();
     }
-    const src = 'audio/' + track + '.mp3?v=2';
-    if (music.getAttribute('src') !== src) music.src = src;
-    if (music.paused) music.play().catch(() => {});
+    const next = players.get(track) || null;
+    if (next === currentMusic) return;
+    clearInterval(fadeTimer);
+    currentMusic = next;
+    if (!next) fadeMusic(null);
+    else if (next.audio.paused) resumeMusic();
+    else fadeMusic(next);
   }
   // При восстановлении игры браузер может ждать первого действия ведущей.
   function resumeMusic() {
-    if (music.paused && music.hasAttribute('src')) syncMusic();
+    const player = currentMusic;
+    if (!player?.audio.paused) return;
+    player.audio.play().then(() => {
+      if (player === currentMusic) fadeMusic(player);
+    }).catch(error => {
+      if (player === currentMusic && error.name !== 'NotAllowedError') {
+        currentMusic = null;
+        fadeMusic(null);
+      }
+    });
   }
   document.addEventListener('click', resumeMusic);
   document.addEventListener('keydown', resumeMusic);
