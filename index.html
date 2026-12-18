@@ -77,6 +77,17 @@
     <header class="topbar" id="topbar">
       <button class="btn btn--ghost btn--back" id="backBtn" data-action="back">← Назад</button>
       <button id="hostBtn" aria-haspopup="dialog" aria-controls="host" title="Меню ведущего (М / V)">Ведущий</button>
+      <div id="music">
+        <button type="button" id="musicMute" aria-label="Выключить музыку">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+            <path class="waves" d="M16 9q3 3 0 6M19 6q6 6 0 12"/>
+            <path class="cross" d="m16 10 5 5m0-5-5 5"/>
+          </svg>
+        </button>
+        <input id="musicVolume" type="range" min="0" max="100" value="20" aria-label="Громкость музыки">
+        <audio id="backgroundMusic" loop></audio>
+      </div>
       <div id="crew" hidden>
         <button id="crewToggle" aria-controls="roster" aria-expanded="false"></button>
         <aside id="roster" aria-labelledby="rosterTitle" hidden>

@@ -240,6 +240,66 @@
   let startTimer = null;
   const whistle = new Audio('audio/whistle.mp3');
   const doorSound = new Audio('audio/doors.mp3');
+  const tracks = {
+    speech: 'speech', luggage: 'logic', tidy: 'logic', horses: 'mustang',
+    press: 'press', show: 'show', dining: 'jazz', hall: 'fortune', fortune: 'fortune',
+    chair: 'show', parrot: 'show', cinema: 'cinema', chest: 'chest', letter: 'chest',
+    goat: 'jazz', station: 'jazz', farm: 'jazz', library: 'jazz', credits: 'jazz', curtain: 'jazz'
+  };
+  const music = $('#backgroundMusic');
+  const volume = $('#musicVolume');
+  const mute = $('#musicMute');
+  const musicKey = 'corp-train-music';
+  try {
+    const saved = JSON.parse(localStorage.getItem(musicKey));
+    if (Number.isFinite(saved?.volume)) volume.value = saved.volume;
+    music.muted = saved?.muted === true;
+  } catch {}
+
+  function updateMusic() {
+    music.volume = volume.valueAsNumber / 100;
+    const silent = music.muted || !music.volume;
+    $('#music').classList.toggle('silent', silent);
+    mute.title = silent ? 'Включить музыку' : 'Выключить музыку';
+    mute.setAttribute('aria-label', mute.title);
+    volume.title = 'Громкость музыки — ' + volume.value + '%';
+    try {
+      localStorage.setItem(musicKey, JSON.stringify({volume: volume.valueAsNumber, muted: music.muted}));
+    } catch {}
+  }
+  volume.oninput = () => {
+    music.muted = false;
+    updateMusic();
+    resumeMusic();
+  };
+  volume.onpointerup = () => volume.blur();
+  mute.onclick = event => {
+    if (event.detail) mute.blur();
+    if (!music.volume) {
+      volume.value = 20;
+      music.muted = false;
+    } else music.muted = !music.muted;
+    updateMusic();
+  };
+  updateMusic();
+
+  function syncMusic() {
+    const track = ['story', 'team', 'task', 'afterTask'].includes(state.screen) && tracks[state.frame];
+    if (!track) {
+      music.pause();
+      music.removeAttribute('src');
+      return;
+    }
+    const src = 'audio/' + track + '.mp3';
+    if (music.getAttribute('src') !== src) music.src = src;
+    if (music.paused) music.play().catch(() => {});
+  }
+  // При восстановлении игры браузер может ждать первого действия ведущей.
+  function resumeMusic() {
+    if (music.paused && music.hasAttribute('src')) syncMusic();
+  }
+  document.addEventListener('click', resumeMusic);
+  document.addEventListener('keydown', resumeMusic);
   function playSound(sound) {
     if (document.body.classList.contains('still')) return;
     sound.currentTime = 0;
@@ -350,6 +410,7 @@
       document.body.dataset.frame = state.frame;
     }
     if (changed) renderTopbar();
+    if (changed) syncMusic();
 
     const main = $('#screen');
     let html = '';
@@ -1069,6 +1130,7 @@
   document.addEventListener('keydown', function (e) {
     const t = e.target;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    if (t === mute && e.key === ' ' && mute.matches(':focus-visible')) return;
     if (e.ctrlKey || e.altKey || e.metaKey) return;
     if (host.open) return;
     if (e.code === 'KeyV' && !e.repeat) { openHost(); return; }

@@ -563,13 +563,24 @@ h1,h2,h3{margin:0;font-family:var(--font-title);font-weight:700;line-height:1.1}
 }
 .btn.scene-next:hover{background:#4b2912}
 :is([data-screen=story],.live) :is(.topbar,.scene-next){transition:opacity .35s}
-:is([data-screen=story],.live).idle :is(.topbar,.scene-next):not(:has(:focus-visible)):not(:focus-visible){opacity:0}
+:is([data-screen=story],.live).idle :is(.topbar,.scene-next):not(:has(:focus-visible,:where(#music:hover))):not(:focus-visible){opacity:0}
 :is([data-screen=story],.live).idle #screen{cursor:none}
 #hostBtn{
   margin-left:auto;background:#190e09bf;color:#ffe6ab;border:1px solid #c69251;
   border-radius:2em;height:2.65em;padding:0 1em;cursor:pointer;font:600 clamp(14px,1vw,21px) Arial,sans-serif
 }
 #hostBtn:hover{background:#29170d;border-color:var(--glow)}
+#music{
+  display:flex;align-items:center;padding-right:.85em;height:2.65em;
+  font-size:clamp(14px,1vw,21px);border:1px solid #c69251;border-radius:2em;
+  background:#190e09e6;color:#ffe6ab
+}
+.winter #music{position:fixed;top:2vh;right:3vw}
+#musicMute{display:grid;place-items:center;background:none;border:0;color:inherit;cursor:pointer;
+  width:2.65em;height:100%;font:inherit;border-radius:50%}
+#musicMute:hover{color:white}
+#music:not(.silent) .cross,#music.silent .waves{display:none}
+#musicVolume{width:clamp(60px,7vw,135px);accent-color:#f5c56b;cursor:pointer;margin:0}
 #crew{position:relative;z-index:2}
 .live.idle .topbar:has(#crewToggle[aria-expanded=true]){opacity:1}
 #crewToggle{
