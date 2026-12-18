@@ -46,15 +46,10 @@
   const FALLBACK_BG = 'radial-gradient(120% 95% at 50% 0%, #3b2a17 0%, #1d1610 52%, #120e0a 100%)';
 
   const $ = (sel, root) => (root || document).querySelector(sel);
-  const chaseViews = ['ridge', 'bridge', 'platform'];
   const findFrame = id => FRAMES.find(frame => frame.id === id);
   const firstFrame = n => n && FRAMES.find(frame => frame.wagon === n);
   const frameImage = frame => 'img/story/' + frame.id + '.png';
   const organizerPoster = name => 'img/posters/' + name + '.webp';
-
-  function chaseImage(key) {
-    return 'image-variants/start-newyear-' + key + '.png';
-  }
 
   function initialState() {
     return {
@@ -201,8 +196,8 @@
 
   function bgSource() {
     switch (state.screen) {
-      case 'start': return chaseImage(chaseViews[0]);
-      case 'checkin': return 'img/start.jpg';
+      case 'start': return 'image-variants/start-newyear-ridge.png';
+      case 'checkin':
       case 'draw': return 'img/saloon.webp';
       case 'map': return currentWagon() < 5 ? 'img/pass.webp' : 'img/midnight.webp';
       case 'story':
@@ -215,9 +210,9 @@
   function renderBg(previous) {
     $('#chair')?.remove();
     const src = bgSource();
-    const scene = {start:0, checkin:0, draw:'saloon', map:'pass', story:'picture', team:'picture', task:'picture'};
+    const scene = {start:0, checkin:'saloon', draw:'saloon', map:'pass', story:'picture', team:'picture', task:'picture'};
     $('#bg').style.backgroundImage = FALLBACK_BG;
-    const winter = state.screen === 'start' ? chaseViews[0] : null;
+    const winter = state.screen === 'start' ? 'ridge' : null;
     if (state.screen === 'map') {
       // Четыре стадии заката, затем лунный свет от сумерек до полуночи.
       const skies = ['none', 'brightness(.93) hue-rotate(-6deg)', 'brightness(.82) hue-rotate(-14deg)',
@@ -241,7 +236,21 @@
 
   const teamNames = () => state.teams?.[currentWagon() - 1] || [];
   const doors = $('.doors');
+  const whistle = new Audio('audio/whistle.mp3');
+  const doorSound = new Audio('audio/doors.mp3');
+  function playSound(sound) {
+    if (document.body.classList.contains('still')) return;
+    sound.currentTime = 0;
+    // Игра продолжится и при запрете воспроизведения в браузере.
+    sound.play().catch(() => {});
+  }
+
+  $('#pause').addEventListener('click', () => {
+    whistle.pause();
+    doorSound.pause();
+  });
   function finishOpening() {
+    doorSound.pause();
     doors.classList.remove('opening');
   }
   doors.addEventListener('animationend', e => {
@@ -258,6 +267,7 @@
   function enterWagon() {
     if (!motionEnabled()) return;
     doors.classList.add('opening');
+    playSound(doorSound);
   }
 
   function travelToWagon() {
@@ -383,84 +393,7 @@
         '<div class="start-actions">' +
           '<button class="btn btn--primary btn--big" data-action="start">Начать</button>' +
         '</div>' +
-        '<div class="race" hidden>' +
-          '<div class="route" aria-hidden="true">' +
-            '<svg class="pony" viewBox="0 0 64 46"><path d="M1 27Q4 12 16 20L28 19 23 13 29 6 26 4 34 3 36 0 41 1 42 5 46 7 37 8 35 12 41 15 50 9 52 4 62 15 60 19 52 17 46 27 62 28 63 36 59 36 57 32 42 32 52 43 47 44 35 32 22 32 14 39 2 42 1 39 13 33 17 26 8 25Z"/></svg>' +
-            '<svg class="express" viewBox="0 0 94 46"><path d="M0 17H42V38H0ZM47 9H66V22H76V13H73V9H87V13H84V22H89V33L94 38H47Z"/><path fill="#241509" d="M5 21H13V29H5ZM17 21H25V29H17ZM29 21H37V29H29ZM51 13H61V22H51Z"/><circle cx="9" cy="40" r="5"/><circle cx="33" cy="40" r="5"/><circle cx="56" cy="39" r="7"/><circle cx="79" cy="39" r="7"/></svg>' +
-          '</div>' +
-          '<div class="race-head"><strong aria-live="polite"></strong><span></span></div>' +
-          '<div class="race-track"><div class="zone"></div><div class="needle"></div></div>' +
-          '<p>Нажмите пробел или кнопку, когда метка окажется в золотой зоне</p>' +
-          '<div class="start-actions"><button class="btn btn--primary" data-action="gallop">Рывок</button>' +
-          '<button class="pursuit" data-action="skip-race">Пропустить</button></div>' +
-        '</div>' +
       '</section>';
-  }
-
-  // The chase never changes the saved party or wagon progress.
-  let race = null;
-  function finishRace() {
-    race = null;
-    effects.onFrame(null);
-    document.body.classList.remove('racing');
-  }
-
-  function raceStage() {
-    const n = race.stage;
-    const panel = $('.race');
-    panel.style.setProperty('--progress', [0, 44, 72, 81][n] + '%');
-    panel.querySelector('strong').textContent = [
-      'Догоните последний вагон', 'Поравняйтесь с площадкой',
-      'Хватайтесь за поручень!', 'Вы на борту!'
-    ][n];
-    panel.querySelector('span').textContent = ['300 м', '12 м', '2 м', 'Поезд догнали'][n];
-    if (n === chaseViews.length) {
-      panel.classList.add('caught');
-      race.arrival = .95;
-      effects.onFrame((age, dt) => {
-        race.arrival -= dt;
-        if (race.arrival <= 0) enterCheckin();
-      });
-      return;
-    }
-    if (n > 0) effects.show(0, chaseImage(chaseViews[n]), false, chaseViews[n]);
-    race.button.textContent = ['Рывок', 'Ещё рывок', 'Схватиться'][n];
-    race.phase = 0;
-    race.center = [.62, .38, .71][n];
-    race.radius = [.16, .14, .12][n];
-    const zone = panel.querySelector('.zone');
-    zone.style.left = (race.center - race.radius)*100 + '%';
-    zone.style.width = 2*race.radius*100 + '%';
-    raceFrame(0, 0, document.body.classList.contains('still'));
-  }
-
-  function raceFrame(age, dt, paused) {
-    race.phase = (race.phase + dt * (.64 + race.stage*.08)) % 2;
-    race.position = 1 - Math.abs(1-race.phase);
-    race.needle.style.left = race.position*100 + '%';
-    if (race.paused !== paused) {
-      race.paused = paused;
-      race.button.disabled = paused;
-      race.instructions.textContent = paused ? 'Пауза. В меню ведущего нажмите «Продолжить».' :
-        'Нажмите пробел или кнопку, когда метка окажется в золотой зоне';
-    }
-  }
-
-  function enterCheckin() {
-    finishRace();
-    go('checkin');
-  }
-
-  function gallop() {
-    if (!race || race.paused || race.arrival) return;
-    if (Math.abs(race.position - race.center) > race.radius) {
-      $('.race strong').textContent = 'Мимо! Попробуйте ещё раз';
-      race.phase = 0;
-      raceFrame(0, 0, false);
-      return;
-    }
-    race.stage++;
-    raceStage();
   }
 
   /* ---------- экран 2: чек-ин ---------- */
@@ -758,14 +691,14 @@
     hostRow('Финал', FRAMES.slice(FRAMES.indexOf(findFrame('goat'))));
 
   function openHost() {
+    whistle.pause();
     if (host.open || pendingConfirm || !$('#card').classList.contains('hidden')) return;
     showCrew(false);
     if (ride) arrive(false);
     openedAt = Date.now();
     finishOpening();
-    const stage = race ? 'race' : state.screen;
     for (const button of host.querySelectorAll('[data-stage]')) {
-      const active = button.dataset.stage === stage &&
+      const active = button.dataset.stage === state.screen &&
         (!button.dataset.frame || button.dataset.frame === state.frame);
       if (active) button.setAttribute('aria-current', 'step');
       else button.removeAttribute('aria-current');
@@ -787,38 +720,25 @@
     save();
   }
 
-  function leaveScene() {
-    if (race) finishRace();
-    effects.onFrame(null);
-  }
-
   function jumpTo(stage, frame) {
     if (!liveGame) {
-      liveGame = { state, raceStage:race?.stage, at:Date.now() };
+      liveGame = { state, at:Date.now() };
       state = structuredClone(state);
     }
-    leaveScene();
     state.timer = initialState().timer;
     state.frame = frame || FRAMES[0].id;
-    state.screen = stage === 'race' ? 'start' : stage;
+    state.screen = stage;
     if (stage === 'draw' && !state.arrived.length) state.teams = null;
     render(true);
-    if (stage === 'race') handleAction('start');
   }
 
   function endPreview(resume) {
     const saved = liveGame;
     liveGame = null;
     if (resume) {
-      leaveScene();
       state = saved.state;
       if (state.timer.endsAt) state.timer.endsAt += Date.now() - saved.at;
       render(true);
-      if (saved.raceStage != null) {
-        handleAction('start');
-        race.stage = saved.raceStage;
-        raceStage();
-      }
     } else save();
   }
 
@@ -849,7 +769,6 @@
     if (command === 'confirm') {
       const {arrived,teams} = liveGame?.state || state;
       liveGame = null;
-      leaveScene();
       state = initialState();
       if (confirmReset.dataset.kind === 'history') Object.assign(state, {arrived,teams});
       render(true);
@@ -946,16 +865,9 @@
 
   function handleAction(action, el) {
     if (action === 'start') {
-      if (race) return;
-      document.body.classList.add('racing');
-      $('.race').hidden = false;
-      race = {stage:0, needle:$('.needle'), button:$('[data-action="gallop"]'), instructions:$('.race p')};
-      raceStage();
-      effects.onFrame(raceFrame);
-      return;
+      playSound(whistle);
+      return go('checkin');
     }
-    if (action === 'gallop') return gallop();
-    if (action === 'skip-race' && race) return enterCheckin();
     // Игры привязаны к текущему вагону.
     const cur = currentGame();
 
@@ -1124,7 +1036,7 @@
     if (!$('#modal').classList.contains('hidden')) return;
     if (!$('#card').classList.contains('hidden')) return;
     const sel = {
-      start: race ? '[data-action="gallop"]' : '[data-action="start"]',
+      start: '[data-action="start"]',
       checkin: '[data-action="to-draw"]',
       draw: '[data-action="to-map"]',
       map: '[data-action="to-story"]',
@@ -1145,12 +1057,6 @@
     if (e.code === 'KeyV' && !e.repeat) { openHost(); return; }
 
     if (e.key === 'Escape') {
-      if (race) {
-        finishRace();
-        renderBg();
-        render();
-        return;
-      }
       if (!$('#card').classList.contains('hidden')) {
         e.preventDefault();
         closeCard();

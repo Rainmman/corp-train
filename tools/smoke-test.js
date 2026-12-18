@@ -46,7 +46,6 @@ async function click(page, action, wait) {
 async function dealWith(browser, n) {
   const { ctx, page } = await open(browser);
   await click(page, 'start');
-  await click(page, 'skip-race');
   for (let i = 0; i < n; i++) {
     await page.locator('.person').nth(i).click();
   }
@@ -74,17 +73,7 @@ async function dealWith(browser, n) {
   eq('стартовый экран', await screen(page), 'start');
   eq('заголовок', await text(page, '.title'), 'Новое дело банды Отчаянных тексторезов');
   await click(page, 'start');
-  for (const view of ['ridge', 'bridge', 'platform']) {
-    eq('кадр погони ' + view, await page.getAttribute('#land', 'src'),
-      'image-variants/start-newyear-' + view + '.png');
-    await page.waitForFunction(() => {
-      const needle = document.querySelector('.needle').getBoundingClientRect();
-      const zone = document.querySelector('.zone').getBoundingClientRect();
-      return needle.left > zone.left + 6 && needle.right < zone.right - 6;
-    });
-    await page.keyboard.press('Space');
-  }
-  await page.waitForSelector('.view--checkin');
+  eq('зелёный стол при отметке участников', await page.getAttribute('#land', 'src'), 'img/saloon.webp');
   eq('перешли в чек-ин', await screen(page), 'checkin');
   const total = await count(page, '.person');
   check('кнопки участников: ' + total + ' шт.', total >= 8, total);
@@ -120,6 +109,7 @@ async function dealWith(browser, n) {
   await click(page, 'mark-all');
   await click(page, 'to-draw');
   eq('экран жеребьёвки', await screen(page), 'draw');
+  eq('зелёный стол при жеребьёвке', await page.getAttribute('#land', 'src'), 'img/saloon.webp');
   check('«К поезду» до жеребьёвки заблокирована', await page.locator('[data-action="to-map"]').isDisabled());
 
   await click(page, 'draw-teams', 1800);
@@ -385,7 +375,6 @@ async function dealWith(browser, n) {
     const s = await open(browser, w, h);
     const p = s.page;
     await click(p, 'start');
-    await click(p, 'skip-race');
     const overflowX = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     check(w + 'x' + h + ': нет горизонтальной прокрутки в чек-ине', overflowX <= 0, overflowX);
     await p.screenshot({ path: path.join(SHOTS, 'checkin-' + w + '.png') });

@@ -635,25 +635,6 @@ body[data-screen="start"] .veil{
 }
 .view--start{justify-content:flex-end;padding-bottom:4vh}
 .start-actions{display:flex;align-items:center;justify-content:center;gap:1.2vw}
-.pursuit{font:bold 1.3vw Georgia,serif;color:#ffe7ba;background:#1b0e09dc;border:1px solid #ffcf80;border-radius:.3em;cursor:pointer;padding:1.08em 1.45em}
-.pursuit:hover{background:#583016}
-.racing .view--start>.title,.racing .view--start>.start-actions{display:none}
-.race{width:min(55vw,1000px);font:1.24vw "Segoe UI",sans-serif;color:#ffeccd}
-.race-head{display:flex;justify-content:space-between;font:1.8vw Georgia,serif;text-shadow:0 2px 6px #000}
-.race-head span,.route{color:#ffcf76}
-.race-track{position:relative;height:1.2em;margin:1em 0;border:1px solid #e1bf85;background:#190d09e6;border-radius:1em}
-.zone{position:absolute;inset-block:0;background:linear-gradient(#ffe89f,#d18518);box-shadow:0 0 12px #ffbd5870}
-.needle{position:absolute;top:50%;width:.76em;height:2em;transform:translate(-50%,-50%);border-radius:.4em;background:white;border:2px solid #391807;box-shadow:0 0 7px #fff}
-.race p{margin:.8em 0 1.1em;text-shadow:0 1px 3px #000}
-.route{position:relative;border-bottom:2px dashed #fcbf69a6;height:2.6em;margin-bottom:.85em}
-.route svg{height:100%;position:absolute;bottom:0;fill:currentColor;filter:drop-shadow(0 2px 3px #170a07)}
-.express{right:0}
-.pony{left:var(--progress);transition:left .45s ease-out;animation:canter .36s ease-in-out infinite alternate}
-@keyframes canter{to{transform:translateY(-8%) rotate(-4deg)}}
-.caught .pony{animation:none}
-.caught .race-track,.caught p,.caught .start-actions{display:none}
-.caught .race-head{margin-bottom:1em}
-body.racing[data-screen="start"] .veil{background:linear-gradient(transparent 40%,#0e0706d6 67%,#0d0604fa)}
 .winter #near{display:none}
 .winter #camera{transform-origin:50% 48%}
 body.winter[data-screen="start"] .veil{

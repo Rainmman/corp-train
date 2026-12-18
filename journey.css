@@ -1,5 +1,5 @@
 /* Салун */
-:is([data-screen=draw],[data-screen=map]) #near{display:none}
+:is([data-screen=checkin],[data-screen=draw],[data-screen=map]) #near{display:none}
 [data-screen=draw] .veil{background:linear-gradient(#120602a6,transparent 35% 75%,#0a0d07b3)}
 .view--draw{align-items:center;justify-content:center;gap:2.2vh;text-align:center}
 .view--draw h2,.map__head h2{
