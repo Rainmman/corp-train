@@ -557,6 +557,7 @@
     }
     if (type === 'meme') return `<div class="game">
       <img class="meme" src="${g.revealed ? round.answer : round.clue}" alt="${g.revealed ? 'Ответ' : 'Задание'} № ${n}">
+      ${g.revealed && round.caption ? `<strong class="meme-caption">${round.caption}</strong>` : ''}
       <button class="btn btn--small" data-action="reveal">${g.revealed ? 'Вернуть задание' : 'Показать ответ'}</button>
     </div>`;
   }

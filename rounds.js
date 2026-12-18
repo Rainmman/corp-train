@@ -331,7 +331,8 @@ const TASKS = [
       {
         "question": "Туруту турутуруту… Кто стал главным символом спокойствия и хорошего настроения в вирусных роликах под эту песню?",
         "clue": "img/memes/7-clue.webp",
-        "answer": "img/memes/7-answer.jpeg"
+        "answer": "img/memes/7-answer.jpeg",
+        "caption": "Milky — Just the Way You Are"
       },
       {
         "question": "Таким бывает и загадочный человек, и необычный парфюм, и удивительный опыт. Назовите прилагательное.",
