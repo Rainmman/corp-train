@@ -290,7 +290,7 @@
       music.removeAttribute('src');
       return;
     }
-    const src = 'audio/' + track + '.mp3';
+    const src = 'audio/' + track + '.mp3?v=2';
     if (music.getAttribute('src') !== src) music.src = src;
     if (music.paused) music.play().catch(() => {});
   }
